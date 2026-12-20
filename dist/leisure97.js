@@ -62,15 +62,30 @@ async function createLeisure97(B,scene,engine,rig,world,nav,hooks){
  const flash=document.createElement('div');flash.id='flash97';document.body.append(flash);
  const reply=PhotoReply126.install(photo,{place:hooks.placePhotoReply,onExplore:hooks.afterPhotoReply,clear:hooks.clearInput,paused:()=>!!hooks.state().paused,capture:()=>capture()});
  const editor=createPhotoEditor103(photo,newBlob=>{if(url)URL.revokeObjectURL(url);blob=newBlob;reply.setBlob(blob);url=URL.createObjectURL(blob);$('photoImage97').src=url;});
- function release(){editor.clear();if(url)URL.revokeObjectURL(url);url=null;blob=null;$('photoImage97').removeAttribute('src');}
+ function release(){photo.classList.remove('gate151');editor.clear();if(url)URL.revokeObjectURL(url);url=null;blob=null;$('photoImage97').removeAttribute('src');}
  function closePhoto(){photo.close();release();hooks.clearInput();$('world').focus();}
  photo.addEventListener('close',()=>{release();hooks.clearInput();$('world').focus()});$('closePhoto97').onclick=closePhoto;
- function download(){if(!url)return;const a=document.createElement('a');a.href=url;a.download=reply.active?'3NU-photo-reply.png':'3NU-photo.png';a.click();$('photoStatus97').textContent='이미지를 저장해 원하는 곳에 공유하세요.';}
+ function download(){if(!url)return;const a=document.createElement('a');a.href=url;a.download=reply.active?'3NU-photo-reply.png':'3NU-photo.png';a.click();window.Community107?.metric?.('photo');$('photoStatus97').textContent='이미지를 저장해 원하는 곳에 공유하세요.';}
  $('save97').onclick=download;$('share97').onclick=async()=>{if(!blob)return;$('photoStatus97').textContent='';const file=new File([blob],reply.active?'3NU-photo-reply.png':'3NU-photo.png',{type:'image/png'});if(navigator.share&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'3NU · 캠퍼스의 한 장면'})}catch(e){if(e.name==='AbortError')$('photoStatus97').textContent='공유를 취소했어요.';else download()}}else download();};
- async function capture(){if(photoBusy||!hooks.state().playing||hooks.state().paused)return;photoBusy=true;const capturedMeta={place:hooks.location?.()||'서울대학교 캠퍼스',date:new Date().toLocaleDateString('ko-KR')};hooks.clearInput();release();try{const A=window.AudioContext||window.webkitAudioContext;if(A){const a=new A(),o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.setValueAtTime(720,a.currentTime);o.frequency.exponentialRampToValueAtTime(130,a.currentTime+.065);g.gain.setValueAtTime(.035,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.09);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.095);o.onended=()=>a.close();}}catch{}document.body.classList.add('capturing97');
+ async function capture(options={}){if(photoBusy||!hooks.state().playing||hooks.state().paused)return;photoBusy=true;const gate=options?.gate===true&&!reply.active;const capturedMeta={gate,place:gate?'서울대학교 정문':hooks.location?.()||'서울대학교 캠퍼스',date:new Date().toLocaleDateString('ko-KR')};hooks.clearInput();release();try{const A=window.AudioContext||window.webkitAudioContext;if(A){const a=new A(),o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.setValueAtTime(720,a.currentTime);o.frequency.exponentialRampToValueAtTime(130,a.currentTime+.065);g.gain.setValueAtTime(.035,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.09);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.095);o.onended=()=>a.close();}}catch{}document.body.classList.add('capturing97');
   try{const copy=document.createElement('canvas');copy.width=engine.getRenderWidth();copy.height=engine.getRenderHeight();
-   await new Promise(resolve=>{scene.onBeforeRenderObservable.addOnce(()=>{const meshes=[...new Set(hooks.photoMeshes())],saved=meshes.map(m=>[m,m.isVisible]);for(const [m]of saved)m.isVisible=false;scene.onAfterRenderObservable.addOnce(()=>{copy.getContext('2d').drawImage($('world'),0,0);reply.setShot(PhotoReply126.shotFrom(scene.activeCamera,engine,player,hooks.state().flying));for(const [m,v]of saved)m.isVisible=v;resolve()})})});
-   const result=reply.finish(copy);if(result!==copy)copy.width=copy.height=0;await editor.set(result,capturedMeta);photo.querySelector('h2').textContent=reply.active?'한 자리, 두 장의 사진':'캠퍼스의 한 장면';if(!blob)throw Error('사진 저장 실패');$('photoStatus97').textContent='';flash.animate([{opacity:.8},{opacity:0}],{duration:180});photo.showModal();
+   await new Promise((resolve,reject)=>scene.onBeforeRenderObservable.addOnce(()=>{
+    let saved=[],restore;
+    const reset=()=>{for(const [mesh,visible] of saved)mesh.isVisible=visible;restore?.()};
+    try{
+     saved=[...new Set(hooks.photoMeshes())].map(mesh=>[mesh,mesh.isVisible]);
+     if(gate)restore=options.pose?.();
+     for(const [mesh] of saved)mesh.isVisible=false;
+     scene.onAfterRenderObservable.addOnce(()=>{
+      try{
+       copy.getContext('2d').drawImage($('world'),0,0);
+       reply.setShot(PhotoReply126.shotFrom(scene.activeCamera,engine,player,hooks.state().flying));
+       resolve();
+      }catch(error){reject(error)}finally{reset()}
+     });
+    }catch(error){reset();reject(error)}
+   }));
+   photo.classList.toggle('gate151',gate);const result=reply.finish(copy);if(result!==copy)copy.width=copy.height=0;await editor.set(result,capturedMeta);photo.querySelector('h2').textContent=reply.active?'한 자리, 두 장의 사진':gate?'정문 기념사진':'캠퍼스의 한 장면';if(!blob)throw Error('사진 저장 실패');$('photoStatus97').textContent='';flash.animate([{opacity:.8},{opacity:0}],{duration:180});photo.showModal();
   }catch(e){$('photoStatus97').textContent='촬영하지 못했어요. 다시 시도해주세요.';photo.showModal();}finally{document.body.classList.remove('capturing97');photoBusy=false;}
  }
  return{bags,rejected,editor,reply,interact,sitAt,get nearby(){return !!near},get seated(){return !!seat},get busy(){return photoBusy||photo.open||reply.busy},stand,capture,update(now){if(now-last<120)return;last=now;reply.ready();const s=hooks.state();near=null;if(s.playing&&!s.paused&&!s.riding&&!photoBusy&&!photo.open){let best=2.6;for(const b of bags){const d=Math.hypot(player.position.x-b.x,player.position.z-b.z);if(d<=best&&beanbagInReach97(player.position,b,s.airborne)){near=b;best=d;}}}const visible=s.playing&&!s.paused&&!s.riding&&!photo.open&&!photoBusy&&(seat||near);prompt.hidden=!visible;const text=seat?'일어나기':'앉기';if(prompt.lastElementChild.textContent!==text)prompt.lastElementChild.textContent=text;},audit:()=>({count:bags.length,rejected,adjusted,seated:seat?.id||null,near:near?.id||null,photo:photo.open,url:!!url})};

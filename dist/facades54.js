@@ -29,11 +29,29 @@ const Facades54=(()=>{
   function finish(top){for(const [k,g]of Object.entries(groups)){const m=new B.Mesh('building-'+b.id+'-detail-exterior54-'+k,scene),vd=new B.VertexData(),n=[];B.VertexData.ComputeNormals(g.p,g.i,n);vd.positions=g.p;vd.indices=g.i;vd.normals=n;vd.uvs=g.uv;vd.applyToMesh(m);m.material=material(k);m.metadata={buildingId:id,labelSurfaceId49:id,exterior54:true};m.freezeWorldMatrix();}b.base=base;b.top=top;b.facade53=true;b.heightRecord={groundDatum:datum,roofElevation:top,structureHeight:top-datum,uncertainty:'Existing model datum; facade depths and photo-relative proportions are design estimates'};return true;}
 
   const s=b.officialProfile||{height:b.h,rows:3,floorHeights:[b.h/3,b.h/3,b.h/3],windowSpacing:4.4},h=s.height,top=datum+h;
-  const brick=['relation/9741477','430291669','430291668','439687815'].includes(id),wall=brick?'brick':'stone';slab(p,base,top,wall);slab(p,top,top+.15,'roof');
+  const brick=['relation/9741477','430291669','430291668','439687815'].includes(id),wall=brick?'brick':'stone';
+  const vet=id==='238937965',linkTop=datum+h*.55;
+  if(vet){
+   // The surveyed H-outline already has two facing courtyard re-entrants.
+   // Use those exact endpoints to separate the low glazed link from the wings.
+   const west=[...p.slice(0,3),...p.slice(15)],east=p.slice(3,15),link=[p[2],p[3],p[14],p[15]];
+   for(const wing of [west,east]){slab(wing,base,top,wall);slab(wing,top,top+.15,'roof');}
+   slab(link,base,linkTop,'dark');slab(link,linkTop,linkTop+.15,'roof');
+  }else{slab(p,base,top,wall);slab(p,top,top+.15,'roof');}
   function punched(e,rows=s.rows,ratio=.58,k='frame'){const n=Math.max(1,Math.round(e.len/(s.windowSpacing||4))),fh=h/rows;for(let r=0;r<rows;r++)for(let j=0;j<n;j++)e.window((j+.5)/n,datum+r*fh+.8,e.len/n*ratio,Math.min(2.5,fh-1.25),k,.34);}
   function surround(e,t,y,w,hh,k='stone',d=.65){e.bar(k,t,y-.18,w+.5,.25,d,.3);e.bar(k,t,y+hh,w+.5,.3,d,.3);for(const v of[-1,1])e.bar(k,t+v*(w+.25)/e.len/2,y,.28,hh,d,.3);}
+  const replaced149=Exteriors149.build(B,scene,b,datum,h);
   for(let i=0;i<p.length;i++){
-   const e=edge(i);if(e.len<.6)continue;e.face(wall,.5,datum,e.len,h,.015);
+   if(replaced149?.has(i))continue;
+   const e=edge(i);if(e.len<.6)continue;
+   if(vet&&(i===2||i===14)){
+    const n=Math.max(2,Math.round(e.len/2.9)),fh=(linkTop-datum)/3;
+    e.face('glass',.5,datum+.18,e.len,linkTop-datum-.42,.045);
+    for(let j=0;j<=n;j++)e.bar('metal',j/n,datum+.18,.08,linkTop-datum-.42,.12,.075);
+    for(let j=1;j<=3;j++)e.bar(j===3?'stone':'metal',.5,datum+j*fh-.22,e.len,j===3?.22:.10,.22,.10);
+    continue;
+   }
+   e.face(wall,.5,datum,e.len,h,.015);
    if(id==='relation/9741477'){
     // The new/old hospital footprint correspondence is unconfirmed: retain the existing mass and brick schedule.
     punched(e,s.rows,.48,'metal');for(let r=1;r<s.rows;r++)e.bar('stone',.5,datum+r*h/s.rows-.2,e.len,.12,.22,.09);
@@ -42,7 +60,7 @@ const Facades54=(()=>{
     else{const n=Math.max(1,Math.round(e.len/10));for(let j=0;j<n;j++)for(let r=0;r<4;r++)e.window((j+.5)/n,datum+r*h/4+.5,.8,h/4-1,'frame',.24);}
    }else if(id==='238937965'){
     if(i===11){ribbon(e,datum+.25,top-.45,2.5,'frame');for(const t of[.03,.97])e.bar('stone',t,datum,.28,h,.65,.22);}
-    else if(i===14){ribbon(e,datum+.3,datum+h*.4,3.3,'frame');const n=Math.max(1,Math.round(e.len/3.8));for(let r=3;r<s.rows;r++)for(let j=0;j<n;j++)e.window((j+.5)/n,datum+r*h/s.rows+.7,e.len/n*.62,2.4,'frame',.32);e.bar('white',.5,datum+h*.4,e.len,.3,.55,.18);}
+
     else punched(e,s.rows,.60,'frame');
    }else if(id==='439687813'){
     const low=h*.34,upper=h*.58;e.bar('dark',.5,top-h*.08,e.len,h*.08,.25,.1);
@@ -59,7 +77,32 @@ const Facades54=(()=>{
     if(i===0){const n=9,fh=h/5;for(let r=0;r<5;r++){for(let j=0;j<n;j++){const recessed=(j===3&&r===2)||(j===5&&r===4)||((j===6||j===7)&&(r===2||r===3));if(!recessed)e.window((j+.5)/n,datum+r*fh+.25,e.len/n*.84,fh*.66,'metal',.3);}if(r===2){const a=(7-.83)/9,b=(7+.83)/9;e.bar('white',a/2,datum+(r+1)*fh-.25,e.len*a,.23,.52,.22);e.bar('white',(1+b)/2,datum+(r+1)*fh-.25,e.len*(1-b),.23,.52,.22);}else e.bar('white',.5,datum+(r+1)*fh-.25,e.len,.23,.52,.22);}for(const q of[[3,2,1,1],[5,4,1,1],[6.5,2,2,2]]){const[j,r,wide,high]=q,t=(j+.5)/n,w=e.len/n*wide*.83,lo=datum+r*fh+.2,hh=fh*high-.65;e.face('dark',t,lo,w,hh,.055);surround(e,t,lo,w,hh,'stone',.85);e.bar('metal',t,lo+.85,w,.06,.14,.4);e.bar('metal',t,lo+.4,w,.045,.14,.4);}for(let j=0;j<=n;j+=3)e.bar('white',j/n,datum,.25,h,.50,.20);}
     else punched(e,s.rows,e.len<25?.38:.64,'metal');
    }else if(id==='1542788687'){
-    if(i===5){const fh=h/3;for(let r=0;r<3;r++)for(let j=0;j<4;j++)e.window(.08+j*.11,datum+r*fh+.8,1.15,fh-1.1,'frame',.5);e.window(.59,datum+.2,e.len*.13,h-.7,'metal',.35);const t=.84,w=e.len*.24,lo=datum+h*.27,hh=h*.65;e.face('glass',t,lo,w,hh,.055);surround(e,t,lo,w,hh,'stone',1.0);for(let j=1;j<4;j++)e.bar('metal',t+(j-2)*w/4/e.len,lo,.08,hh,.18,.16);for(let j=1;j<3;j++)e.bar('metal',t,lo+hh*j/3,w,.10,.22,.16);e.window(t,datum+.25,w,lo-datum-.5,'metal',.3);}
+    if(i===5){
+     // 223, P02 course photo. Fit the three visible upper rows and the
+     // glazed link within the existing envelope. No inferred grade or steps.
+     const L=e.len,lo=datum+2.54,pitch=(h-3.46)/3;
+     const curtain=(t,w,y,hh,n,r)=>{
+      e.face('glass',t,y,w,hh,.065);
+      for(let j=0;j<=n;j++)e.bar('frame',t+(j/n-.5)*w/L,y,.075,hh,.16,.14);
+      for(let j=0;j<=r;j++)e.bar('metal',t,y+j*hh/r-.045,w,.09,.18,.15);
+     };
+     curtain(.292,L*.51,datum+.16,2.18,12,1);
+     e.bar('metal',.292,lo-.22,L*.54,.24,.68,.29);
+     for(let r=0;r<3;r++){
+      const y=lo+.4+r*pitch;
+      e.window(.115,y,.86,pitch-.65,'frame',.32);
+      for(let j=0;j<6;j++)e.window(.204+j*.059,y,1.1,pitch-.77,'metal',.42);
+     }
+     for(const t of [.143,.549])e.bar('stone',t,lo,.37,h-2.65,1.06,.48);
+     curtain(.36,L*.37,top-.89,.62,16,1);
+     curtain(.612,L*.116,datum+.08,h-.56,5,6);
+     for(const y of [3.94,6.13,8.57])e.bar('metal',.612,datum+y,L*.124,.32,.78,.3);
+     const t=.832,w=L*.301,y=datum+h*.416,hh=top-y-.42;
+     curtain(t,w,datum+.1,y-datum-.2,8,2);
+     curtain(t,w,y,hh,14,5);
+     surround(e,t,y,w,hh,'frame',1.58);
+     e.bar('frame',t,y+hh*.41,w,.46,.25,.18);
+    }
     else punched(e,3,.50,'frame');
    }
    e.bar('white',.5,top-.12,e.len,.25,.38,.14);

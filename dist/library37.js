@@ -8,6 +8,74 @@ function prepare(data,nav){
  const s=nav.library17;if(s.revision37===REV)return s;
  const point=(a,d)=>[s.origin[0]+s.u[0]*a+s.v[0]*d,s.origin[1]+s.u[1]*a+s.v[1]*d];
  const rect=(a,d,w,h)=>[point(a,d),point(a+w,d),point(a+w,d+h),point(a,d+h)];
+ // The metal upper block spans the two stone supports. The rear elevation
+ // shows a separate recessed glazed lower storey with the bridge at its sill.
+ // Replace the continuous walls; the same pieces feed rendering and collision.
+ s.rearPassageEastDatum=s.volumes.find(q=>q.id==='rear-wall-west').local.slice(0,2);
+ const westCore=s.volumes.find(q=>q.id==='rear-stone-support');
+ const eastCore=s.volumes.find(q=>q.id==='left-stone-support');
+ const bayStart=westCore.local[0]+westCore.local[2];
+ const bayEnd=eastCore.local[0];
+ // Keep the low glass between the cores, with their stone faces in front of it.
+ for(const core of [westCore,eastCore]){
+  const [a,d,w,depth]=core.local;
+  const face=s.rearPassageEastDatum[1]+.55;
+  core.local=[a,face,w,d+depth-face];
+  core.p=rect(...core.local);
+ }
+ for(const name of ['rear-wall-west','rear-wall-east']){
+  const i=s.volumes.findIndex(q=>q.id===name);
+  const original=s.volumes[i], [a,d,w,depth]=original.local;
+  const glassStart=Math.max(a,bayStart);
+  const piece=(suffix,inset,lo,hi,material)=>({
+   id:name+'-'+suffix,p:rect(glassStart,d+inset,a+w-glassStart,depth-inset),lo,hi,material
+  });
+  s.volumes.splice(i,1,
+   piece('plinth',1.2,0,.72,'stone'),
+   piece('lower-glass',1.55,.72,6.4,'glass'),
+   piece('floor-edge',.75,6.4,7,'stone'),
+   piece('bridge-glass',1.9,7,10,'glass'),
+   piece('fascia',.75,10,10.55,'metalShade'));
+ }
+ const lintel=s.volumes.find(q=>q.id==='rear-bridge-lintel');
+ const deck=s.volumes.find(q=>q.id==='covered-bridge-floor');
+ const front=s.rearPassageEastDatum[1];
+ const deckFront=deck.local[1];
+ const roofFront=front+.75;
+ const back=1.5;
+ lintel.hi=10.55;
+ // Pharmacy-side photographs show the low entrance roof set between the two
+ // existing stone cores. Its span and setback are estimates in model coordinates.
+ const bay=(id,a,d,width,depth,lo,hi,material)=>({
+  id:'rear-'+id,p:rect(a,d,width,depth),lo,hi,material
+ });
+ s.volumes.push(
+  bay('entrance-roof',bayStart,roofFront,bayEnd-bayStart,back+.36-roofFront,lintel.hi,11,'roof'),
+  bay('inner-wall',bayStart,back,bayEnd-bayStart,.36,11,22,'core'));
+ // The walkable garden and the glass pavilion occupy the next level. Close the
+ // bay beside the pavilion just outside the garden edge, leaving its door clear.
+ const pavilion=s.volumes.find(q=>q.id==='garden-glass-pavilion');
+ const pavilionEnd=pavilion.local[0]+pavilion.local[2];
+ s.volumes.push(bay('gallery-back',pavilionEnd,deckFront,bayEnd-pavilionEnd,.4,22,deck.lo,'frame'));
+ // Keep planting on the outer returns of the former wall footprint.
+ for(const [a,w,depth] of [[24.4,8.8,.54],[112,11.4,.94]]){
+  s.volumes.push({id:'rear-bed-'+a,p:rect(a,front,w,depth),lo:0,hi:.32,material:'soil'});
+ }
+ // Cross the foot of the east flight on the paving in front of both rails.
+ // Preserve the original connections at either end.
+ const rear=s.routes['rear-access'];
+ for(const p of rear.slice(1,-1))p[1]+=2;
+ // Three degree-two road samples cut across the Yangdu stair guards.
+ // The branch connections on either side stay put. Use the paving outside
+ // the first tread, with a return to the original western junction.
+ const westBypass=[
+  [14653,1.924864,-60.820721,.4,-24.5],
+  [14654,-.522424,-62.250814,-4,-24.5],
+  [14655,-2.969712,-63.680907,-7.2,-24.35]
+ ];
+ if(westBypass.every(([id,x,z])=>nav.points[id]&&Math.hypot(nav.points[id][0]-x,nav.points[id][1]-z)<.01)){
+  for(const [id,,,a,d] of westBypass)nav.points[id]=[...point(a,d),nav.points[id][2]];
+ }
  const count={'right-third-1':25,'right-third-3':28,'left-roof-1':34,'left-roof-3':36,'pharmacy-near23-1':21,'pharmacy-near23-3':23};
  const changed=[];for(const q of s.surfaces)if(count[q.id]){changed.push({id:q.id,oldSteps:q.steps,steps:count[q.id],lo:q.lo,hi:q.hi});q.steps=count[q.id];}
  // Existing landing/roof polygons and all their holes remain the sole floor owners.
@@ -46,7 +114,7 @@ function materials(B,scene,mats){
  mats.metalLight=mat('fold-light','#dfd3b7');mats.metalShade=mat('fold-shadow','#ac9f84');
  mats.core=mat('interior-depth','#586970');mats.frame=mat('anodized-frame','#546269');
  mats.glass=mat('recessed-glass','#88aab4');mats.glass.specularColor=new B.Color3(.62,.68,.7);mats.glass.specularPower=110;
- mats.glassLight=mat('sky-glass','#92b5bf');mats.glassDark=mat('inner-glass','#779aa7');
+ mats.glassLight=mat('sky-glass','#92b5bf');mats.glassDark=mat('inner-glass','#668791');
  mats.concrete=mat('concrete','#c7c8bd');mats.ivory=mat('edge-stone','#d4d3c6');mats.stone=mat('basalt','#9ca6a7');
  mats.rail=mat('brushed-steel','#687a7e');mats.timber=mat('timber','#b18c69');mats.paving=mat('stone-paving','#c3c5bf');
  // UVs are local metres. Texture is a finish, not a substitute for depth.
@@ -55,7 +123,16 @@ function materials(B,scene,mats){
   if(kind==='timber'){for(let x=0;x<512;x+=32){c.fillStyle=['#b08b67','#ad8563','#b99571','#be9872'][Math.floor(rnd()*4)];c.fillRect(x,0,30,512);c.fillStyle='#77634e';c.fillRect(x+30,0,2,512);for(let k=0;k<8;k++){c.strokeStyle='rgba(68,43,19,.09)';c.beginPath();c.moveTo(x+rnd()*28,0);c.lineTo(x+rnd()*28,512);c.stroke();}}}
   else {const h=kind==='stone'?64:128,w=kind==='stone'?128:256;for(let y=0;y<512;y+=h)for(let x=-w;x<512;x+=w){const ox=x+(y/h%2)*w/2;c.fillStyle=kind==='stone'?['#859095','#91999c','#899297','#818c93'][Math.floor(rnd()*4)]:['#c7c8c1','#bebfb9','#c3c5bf','#cdcdc6'][Math.floor(rnd()*4)];c.fillRect(ox+1,y+1,w-2,h-2);}}
   t.update();t.wrapU=t.wrapV=B.Texture.WRAP_ADDRESSMODE;t.anisotropicFilteringLevel=8;m.diffuseTexture=t;
+  // The bitmap already contains the finished stone or timber colour.
+  m.diffuseColor=B.Color3.White();
  }
+ // One mipmapped finish for the two soffits. Its joints follow the building's own axes.
+ mats.soffit=mat('satin-soffit','#ffffff');
+ const underside=new B.DynamicTexture('g37-soffit-panels',128,scene,true),paint=underside.getContext();
+ paint.fillStyle='#bdb297';paint.fillRect(0,0,128,128);
+ paint.fillStyle='#9d947e';for(let x=0;x<128;x+=24)paint.fillRect(x,0,1,128);
+ paint.fillStyle='#a69c86';paint.fillRect(0,0,128,1);
+ underside.update();underside.wrapU=underside.wrapV=B.Texture.WRAP_ADDRESSMODE;mats.soffit.diffuseTexture=underside;
  texture(mats.stone,'stone');texture(mats.timber,'timber');texture(mats.paving,'paving');
  mats.lamp=mat('warm-recessed-lamp','#fff0c5');mats.lamp.emissiveColor=B.Color3.FromHexString('#d7c498');
  return mats;
@@ -66,12 +143,23 @@ function facades(ctx){
  function skin(q,side,cols,rows,phase){
   const a=q.p[side],b=q.p[(side+1)%4],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz),nx=dz/len,nz=-dx/len,at=(t,o)=>[a[0]+dx*t/len+nx*o,a[1]+dz*t/len+nz*o],w=len/cols,h=(q.hi-q.lo)/rows;
   for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
-   const x=col*w+.025,y=q.lo+row*h+.025,parity=(row+col+phase)%2,glassA=x+(parity?w*.48:0),metalA=x+(parity?0:w*.48),gw=w*.48-.04,mw=w*.52-.04;
+   const x=col*w+.025,y=q.lo+row*h+.025,parity=(row+col+phase)%2,glassA=x+(parity?w*.52:0),metalA=x+(parity?0:w*.48),gw=w*.48-.04,mw=w*.52-.04;
    const gm=[mats.glass,mats.glassLight,mats.glassDark][(col*7+row*5)%3];
    bar('g37-window-inset',at(glassA,-.24),at(glassA+gw,-.24),y+.09,h-.18,.055,gm);
    // Faceted metal prism, full side returns and a flat rear closure.
-   const t0=metalA,t1=metalA+mw,tm=metalA+mw*.58,ps=[at(t0,0),at(tm,.31),at(t1,.13),at(t1,-.12),at(t0,-.12)];
-   slab('g37-folded-metal',ps,y,y+h-.05,(col+row)%5===0?mats.metalLight:mats.metal);
+   const t0=metalA,t1=metalA+mw;
+   const ring=(height,crest)=>[[t0,0],[t0+mw*crest,.31],[t1,.13],[t1,-.12],[t0,-.12]].map(([t,depth])=>{
+    const [x,z]=at(t,depth);return [x,base+height,z];
+   });
+   // Inclined fold in each individual sheet, with a flush return at both jambs.
+   const low=ring(y,.26),high=ring(y+h-.05,.74),positions=[],indices=[];
+   function face(vertices){
+    const start=positions.length/3;positions.push(...vertices.flat());
+    for(let k=1;k<vertices.length-1;k++)indices.push(start,start+k,start+k+1);
+   }
+   face(high);face(low.slice().reverse());
+   for(let k=0;k<5;k++){const next=(k+1)%5;face([low[k],low[next],high[next],high[k]]);}
+   shell('g37-folded-metal',positions,indices,(col+row)%5===0?mats.metalLight:mats.metal);
    for(const t of [glassA,glassA+gw])bar('g37-window-jamb',at(t,-.06),at(t+.045,-.06),y,h-.03,.42,mats.frame);
    for(const yy of [y+.025,y+h-.09])bar('g37-window-sill',at(glassA,-.07),at(glassA+gw,-.07),yy,.055,.45,mats.metalShade);
    // A shaded interior soffit behind each glazed opening catches the sky tint.
@@ -82,7 +170,6 @@ function facades(ctx){
  for(const q of s.volumes.filter(q=>q.id==='upper'||q.id==='right-wing')){
   const upper=q.id==='upper';for(let side=0;side<4;side++)skin(q,side,upper?(side%2?18:96):18,upper?6:8,side%2);
   const [a,d,w,l]=q.local;
-  for(let v=d+.3;v<d+l;v+=.48)box('g37-soffit-seam',a,v,w,.025,q.lo-.025,q.lo,mats.metalShade);
   for(let x=a+5;x<a+w-2;x+=12)for(const v of [d+2,d+l-2])box('g37-downlight',x,v,.22,.22,q.lo-.04,q.lo-.02,mats.lamp);
  }
  // A distinctly separate concrete frame, four recessed rows on the main library.
@@ -90,8 +177,8 @@ function facades(ctx){
  for(let side=0;side<main.p.length;side++){
   const a=main.p[side],b=main.p[(side+1)%main.p.length],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),nx=sign*dz/l,nz=-sign*dx/l,at=(t,o)=>[a[0]+dx*t/l+nx*o,a[1]+dz*t/l+nz*o];if(l<2)continue;
   const cols=Math.max(1,Math.round(l/2.75)),pitch=l/cols,rh=(main.hi-main.lo)/4;
-  for(let row=0;row<4;row++){const y=main.lo+row*rh;bar('g37-main-spandrel',at(0,.24),at(l,.24),y,.72,.68,mats.concrete,'148286730');
-   for(let col=0;col<cols;col++){const t=col*pitch;bar('g37-main-inset-window',at(t+.18,.015),at(t+pitch-.18,.015),y+.85,rh-1.05,.045,(col+row)%4?mats.glass:mats.glassLight,'148286730');bar('g37-main-deep-pier',at(t,.27),at(t+.18,.27),y+.65,Library38.pierHeight(s,at(t,.27),y+.65,rh-.65),.72,mats.ivory,'148286730');bar('g37-main-sill',at(t+.18,.24),at(t+pitch-.18,.24),y+.73,.12,.7,mats.ivory,'148286730');}
+  for(let row=0;row<4;row++){const y=main.lo+row*rh;bar('g37-main-spandrel',at(0,.24),at(l,.24),y,.94,.68,mats.concrete,'148286730');
+   for(let col=0;col<cols;col++){const t=col*pitch;bar('g37-main-inset-window',at(t+.18,.015),at(t+pitch-.18,.015),y+1.07,rh-1.27,.045,(col+row)%4?mats.glass:mats.glassLight,'148286730');bar('g37-main-deep-pier',at(t,.27),at(t+.18,.27),y+.65,Library38.pierHeight(s,at(t,.27),y+.65,rh-.65),.72,mats.ivory,'148286730');bar('g37-main-sill',at(t+.18,.24),at(t+pitch-.18,.24),y+.95,.12,.7,mats.ivory,'148286730');}
   }for(const [a,b]of Library38.coping(s,at(0,.16),at(l,.16)))bar('g37-main-coping',a,b,main.hi-.2,.35,.65,mats.ivory,'148286730');
  }
  s.render37={revision:REV,facadeCells:cells,metalFoldDepth:.31,windowRecess:.24,mainWindowRows:4};

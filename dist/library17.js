@@ -46,13 +46,28 @@ function buildLibrary17(B,scene,spec){
   for(const r of rings.slice(1)){holes.push(n);n+=r.length;}
   const tri=earcut(xy,holes,2),positions=[],indices=[];
   const face=(ps,want)=>{const a=ps[0],b=ps[1],c=ps[2],ab=b.map((v,i)=>v-a[i]),ac=c.map((v,i)=>v-a[i]),normal=[ab[2]*ac[1]-ab[1]*ac[2],ab[0]*ac[2]-ab[2]*ac[0],ab[1]*ac[0]-ab[0]*ac[1]];if(normal.reduce((v,n,i)=>v+n*want[i],0)<0)ps=ps.slice().reverse();const start=positions.length/3;for(const [x,y,z]of ps)positions.push(x,base+y,z);for(let i=1;i<ps.length-1;i++)indices.push(start,start+i,start+i+1);};
-  for(let i=0;i<tri.length;i+=3){const q=tri.slice(i,i+3).map(j=>pts[j]);if(!options.omitTop)face(q.map(([x,z])=>[x,hi,z]),[0,1,0]);face(q.map(([x,z])=>[x,lo,z]),[0,-1,0]);}
+  for(let i=0;i<tri.length;i+=3){const q=tri.slice(i,i+3).map(j=>pts[j]);if(!options.omitTop)face(q.map(([x,z])=>[x,hi,z]),[0,1,0]);if(!options.omitBottom)face(q.map(([x,z])=>[x,lo,z]),[0,-1,0]);}
   for(const [ri,r]of rings.entries()){const sign=Math.sign(r.reduce((s,a,i)=>{const b=r[(i+1)%r.length];return s+a[0]*b[1]-b[0]*a[1]},0))*(ri?-1:1);for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length];face([[a[0],lo,a[1]],[b[0],lo,b[1]],[b[0],hi,b[1]],[a[0],hi,a[1]]],[sign*(b[1]-a[1]),0,-sign*(b[0]-a[0])]);}}
   return shell(name,positions,indices,material,id,options.category);
  }
  function box(name,a,d,w,depth,lo,hi,material,id){return slab(name,rect(a,d,w,depth),lo,hi,material,id);}
  function bar(name,a,b,y,h,depth,material,id){const dx=b[0]-a[0],dz=b[1]-a[1],mesh=B.MeshBuilder.CreateBox(name,{width:Math.hypot(dx,dz),height:h,depth},scene);mesh.position=V((a[0]+b[0])/2,base+y+h/2,(a[1]+b[1])/2);mesh.rotation.y=-Math.atan2(dz,dx);return add(mesh,material,id);}
- for(const q of spec.volumes){const id=q.facilityId|| (q.id.startsWith('annex20')?'annex20':q.id.startsWith('main')||q.id.startsWith('roof-room')?'148286730':'329398175');if(q.id==='upper'||q.id==='right-wing'){const [a,d,w,h]=q.local;slab(q.id+'-recessed-core37',rect(a+.65,d+.65,w-1.3,h-1.3),q.lo+.13,q.hi-.13,mats.core,id);slab(q.id+'-roof-edge37',q.p,q.hi-.13,q.hi,mats.metal,id);}else slab(q.id,q.p,q.lo,q.hi,mats[q.material],id,{omitTop:q.omitTop29,holes:q.holes});if(q.id.startsWith('roof-room'))slab('roof-cap',q.p,q.hi,q.hi+.15,mats.ivory,id);}
+ const passageGlass=mats.glass.clone('gwanjeong37-passage-glass');
+ for(const q of spec.volumes){const id=q.facilityId|| (q.id.startsWith('annex20')?'annex20':q.id.startsWith('main')||q.id.startsWith('roof-room')?'148286730':'329398175');if(q.id==='upper'||q.id==='right-wing'){const [a,d,w,h]=q.local;const inner=rect(a+.65,d+.65,w-1.3,h-1.3);
+  slab(q.id+'-recessed-core37',inner,q.lo+.13,q.hi-.13,mats.core,id,{omitBottom:true});
+  shell(q.id+'-soffit',inner.flatMap(([x,z])=>[x,base+q.lo+.13,z]),[0,2,1,0,3,2],mats.soffit,id);slab(q.id+'-roof-edge37',q.p,q.hi-.13,q.hi,mats.metal,id);}else {
+   const shaded=q.material==='glass'&&id==='329398175';
+   const body=slab(q.id,q.p,q.lo,q.hi,shaded?passageGlass:mats[q.material],id,{omitTop:q.omitTop29,holes:q.holes});
+   // Tone within the glazing of the covered entrance. The real passage stays open.
+   if(shaded){
+    const positions=body.getVerticesData(B.VertexBuffer.PositionKind),colors=[];
+    for(let i=1;i<positions.length;i+=3){
+     const t=Math.max(0,Math.min(1,(positions[i]-base-q.lo)/(q.hi-q.lo)));
+     colors.push(.63+.35*t,.72+.27*t,.75+.25*t,1);
+    }
+    body.setVerticesData(B.VertexBuffer.ColorKind,colors);
+   }
+  }if(q.id.startsWith('roof-room'))slab('roof-cap',q.p,q.hi,q.hi+.15,mats.ivory,id);}
  for(const a of[55,61]){bar('bridge20-rail',point(a,-26),point(a,-12.5),8,.08,.08,mats.rail,'annex20');for(let d=-26;d<=-12.5;d+=2)bar('bridge20-post',point(a,d),point(a+.05,d),7,1,.05,mats.rail,'annex20');}
  // VR third-entry: the near end of the opposite building is stone, with inset openings.
  for(const [a,w,y,h]of[[25.2,5,.2,3.4],[31.5,6,.2,3.4],[25.2,5,5.2,2.5],[31.5,6,5.2,2.5]]){
@@ -102,14 +117,18 @@ function buildLibrary17(B,scene,spec){
  box('main-entry-canopy',58,69,15,7,5.3,5.65,mats.ivory,'148286730');
  for(const a of[58,72])box('main-entry-post',a,74.5,.35,.35,0,5.3,mats.concrete,'148286730');
  // Rectangular-pane side facade differs from the staggered broad faces in the VR aerial.
- const leaf=mat('garden-tree','#718563'),trunk=mat('garden-trunk','#8b806a');
- for(const [a,d]of[...(spec.acro39?[]:[[65,118],[65,104],[65,91]]),[-13,68],[-13,52],[-13,35],[145,67],[145,48],[143,29]]){const q=point(a,d),treeBase=a<0?spec.levels.forecourt:a===65?(122-d)/34*2.2:4.45;box('stair-edge-planter',a-1.8,d-3,3.6,6,treeBase,treeBase+.45,mats.stone);box('stair-edge-soil',a-1.6,d-2.8,3.2,5.6,treeBase+.45,treeBase+.52,mats.soil);bar('garden-tree-trunk',q,[q[0]+.18,q[1]],treeBase+.5,6,.18,trunk);for(let j=0;j<3;j++){const m=B.MeshBuilder.CreateSphere('garden-tree-crown',{diameter:1,segments:8},scene);m.position=V(q[0]+Math.sin(j*2.1)*1.1,base+treeBase+6+j*.7,q[1]+Math.cos(j*2.1)*1.1);m.scaling=V(4+j*.3,4.8,4);add(m,leaf);}}
+ // The planters retain their original height. CoreDetails144 supplies the trees.
+ for(const [a,d] of [[-13,68],[-13,52],[-13,35],[145,67],[145,48],[143,29]]){
+  const y=a<0?spec.levels.forecourt:4.45;
+  box('stair-edge-planter',a-1.8,d-3,3.6,6,y,y+.45,mats.stone);
+  box('stair-edge-soil',a-1.6,d-2.8,3.2,5.6,y+.45,y+.52,mats.soil);
+ }
  // Main piloti is now a ground-owned paving domain.
  // Two front service rooms, rear garden strips and three smaller service heads in photo 4.
  for(const [a,d,w,h]of spec.beds37){box('roof-planter-edge',a,d,w,h,22,22.25,mats.ivory,'148286730');box('roof-garden',a+.2,d+.2,w-.4,h-.4,22.25,22.45,mats.soil,'148286730');}
  // Roof finish partition is emitted by the canonical floor atlas at exactly +22m.
 
- for(const [a,d] of [[34,27],[53,33],[79,30],[99,34]]){box('garden-island',a-2,d-2,4,4,22.08,22.45,mats.soil,'148286730');const q=point(a,d);bar('roof-tree-trunk',q,[q[0]+.13,q[1]],22.45,3,.13,trunk,'148286730');const crown=B.MeshBuilder.CreateSphere('roof-tree',{diameter:3.5,segments:8},scene);crown.position=V(q[0],base+26,q[1]);add(crown,leaf,'148286730');}
+ for(const [a,d] of [[34,27],[53,33],[79,30],[99,34]]){box('garden-island',a-2,d-2,4,4,22.08,22.45,mats.soil,'148286730');}
  for(const a of[29,42,55,68,81]){box('covered-seat',a,1,2.6,.55,22,22.45,mats.timber,'148286730');}
  // BUILD37 equipment screens are emitted once by finish().
  for(let i=0;i<5;i++)box('main-roof-equipment',86+i*1.9,70,1.1,2,22,23.5,mats.ivory,'148286730');

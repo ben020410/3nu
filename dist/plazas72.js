@@ -8,9 +8,97 @@
  {id:'place-justice',name:'정의의광장',point:[-13,358],rect:[-50,315,18,390],polygon:[[-49.887, 335.823], [-41.098, 344.248], [5.943, 389.684], [17.029, 389.383], [-1.448, 372.834], [1.049, 370.928], [3.247, 369.022], [6.143, 365.211], [6.642, 360.998], [5.644, 357.187], [2.348, 352.473], [-1.847, 350.567], [-33.308, 320.778], [-38.501, 315.763], [-44.5, 322]]}];
  const poly=r=>[[r[0],r[1]],[r[2],r[1]],[r[2],r[3]],[r[0],r[3]]];
  const posts=[[32,168],[38,168],[32,172],[38,172]],benches=[{id:'abang',x:34.9,z:170,w:3,d:.65}];
- function prepare(nav){const q=nav.points[5234];if(q&&Math.abs(q[0]+17.616)<.01&&Math.abs(q[1]-351.578)<.01){nav.points[5234]=[-14.5,349,q[2]];}nav.plazas72={posts,benches,bell:[-19,352,2.775]};}
+
+ // Reuse the modelled cultural-centre stair rather than crossing its solid flank.
+ // The intermediate turns stay on the plaza paving at walking height; survey
+ // line endpoints under the stairs or roof remain in the source OSM.
+ function connectCivicApproaches(nav){
+   const road=(id,x)=>nav.roads.find(r=>r.id===id&&(x==null||Math.abs(r.p[0][0]-x)<.01));
+   const setRoute=(r,points)=>{if(!r)return;r.p=points.map(p=>p.slice(0,2));r.startFeet=points[0][2];r.endFeet=points.at(-1)[2];};
+   const civic=road('167983988'),side=road('1544364829');
+   const stair=nav.civic42?.routes.find(r=>r.road==='ST0');
+   if(!civic||!side||!stair)return;
+   const c0=[...stair.coords[0],stair.startFeet],landing=[...stair.coords.at(-1),stair.endFeet];
+   const forecourt=[c0,[-96,217.6,92.95926],[-83.2,211.2,92.05377],[-70.4,198.4,92.17539],
+     [-60,196,92.95506],[-44.8,201.6,91.67848],[-32,211.2,90.46063],[-19.2,217.6,89.92060],
+     [-6.4,224,88.95922],[6.4,233.6,88.85981],nav.points[1112]];
+   const sideApproach=[nav.points[12272],[-112,233.6,92.95926],c0,landing];
+   setRoute(civic,forecourt);setRoute(side,sideApproach);
+   const point=p=>nav.points.push(p.slice())-1;
+   const route=forecourt.slice(0,-1).map(point).concat(1112);
+   const flank=[12272,point(sideApproach[1]),route[0],point(landing)];
+   // Only edges failing a two-way walk on the original approach are retired;
+   // branch vertices and other incident edges still serve adjoining footways.
+   const retired=new Set();
+   const key=(a,b)=>Math.min(a,b)+':'+Math.max(a,b);
+   const retireChain=chain=>{for(let i=1;i<chain.length;i++)retired.add(key(chain[i-1],chain[i]));};
+   retireChain([1078,14793,14794,14795]);
+   retireChain([14804,14805,14806,14807,14808,14809,14810]);
+   retireChain([14815,14816,14817,14818,14819,14820,14821,14822,14823,14824,14825,14826]);
+   retireChain([12273,12277,12276]);retireChain([1712,1713]);
+   nav.edges=nav.edges.filter(([a,b])=>!retired.has(key(a,b)));
+   const join=chain=>{for(let i=1;i<chain.length;i++)nav.edges.push([chain[i-1],chain[i]]);};
+   join(route);join(flank);
+   // Public paths joining these aprons at existing junctions; both directions
+   // were walked to verify the small connectors remain on their respective levels.
+   for(const [i,existing] of [[1,14795],[2,14800],[4,14812],[6,14826],[7,14828],[8,14833]])join([route[i],existing]);
+   const passage=road('167984620',-47.935);
+   // Leave body-width clearance at the exit of the administration passage.
+   // This threshold point terminates only this spur.
+   const threshold=nav.points[1116],towards=nav.points[1117];
+   const inset=.55/Math.hypot(towards[0]-threshold[0],towards[1]-threshold[1]);
+   nav.points[1116]=threshold.map((v,i)=>v+(towards[i]-v)*inset);
+   setRoute(passage,[nav.points[1116],towards,nav.points[1118]]);
+   const audience=road('193893596');
+   // The canopy end is shared with an unrelated survey way. Use its dedicated
+   // walkable arrival, leaving the shared vertex and the canopy itself in place.
+   if(audience){const stop=nav.points[nav.anchors['193893586']];setRoute(audience,[stop,nav.points[1717],nav.points[1719]]);}
+   const law=road('456523970');
+   if(law)setRoute(law,[nav.points[5323],nav.points[15038],nav.points[15045],nav.points[15049],nav.points[1158]]);
+ }
+ // Route on the two existing stair flights. The historical survey centreline cuts
+ // their side guards. The 3D stairs and their end landings are the height source.
+ function connectForecourt(nav) {
+   const lib=nav.library17;
+   if(!lib?.routes||nav.forecourt132)return;
+   const links=[
+     {name:'main-front-49', lower:9427, upper:1217, chain:[9427,1226,1225,1224,1223,1222,1221,1220,1219,1218,1217]},
+     {name:'main-front-82', lower:15356, upper:1240, chain:[15356,1248,14920,14919,14918,14917,14916,14915,14914,14913,14912,14911,14910,14909,1240]},
+   ];
+   const key=(a,b)=>Math.min(a,b)+':'+Math.max(a,b);
+   const removed=new Set();
+   for(const {name,chain,lower,upper} of links){
+     const route=lib.routes[name];
+     if(!route)continue;
+     for(let i=1;i<chain.length;i++)removed.add(key(chain[i-1],chain[i]));
+     let last=lower;
+     for(const [a,d,h] of route){
+       const id=nav.points.push([lib.origin[0]+lib.u[0]*a+lib.v[0]*d, lib.origin[1]+lib.u[1]*a+lib.v[1]*d, lib.base+h])-1;
+       nav.edges.push([last,id]);last=id;
+     }
+     nav.edges.push([last,upper]);
+   }
+   nav.edges=nav.edges.filter(([a,b])=>!removed.has(key(a,b)));
+   // Both street approaches meet on the north side of the culture-hall corner.
+   // The former shared endpoint lay in its stair rail.
+   const corner=nav.points[1158];
+   if(corner&&Math.hypot(corner[0]+39.1522,corner[1]-277.9587)<.05)nav.points[1158]=[corner[0],corner[1]+2,corner[2]];
+   // Only the topographic patch east of the administration building owns these
+   // single-level footways. Old graph heights predate the authored ground.
+   if(nav.humanities45){
+     const model=typeof require==='function'?require('./humanities45.js'):globalThis.Humanities45;
+     for(const p of nav.points){
+       if(p[0]<-43||p[0]>28||p[1]<103||p[1]>151)continue;
+       const height=model.height(nav,p[0],p[1]);
+       if(height!=null)p[2]=height;
+     }
+   }
+   connectCivicApproaches(nav);
+   nav.forecourt132=true;
+ }
+ function prepare(nav){connectForecourt(nav);const q=nav.points[5234];if(q&&Math.abs(q[0]+17.616)<.01&&Math.abs(q[1]-351.578)<.01){nav.points[5234]=[-14.5,349,q[2]];}nav.plazas72={posts,benches,bell:[-19,352,2.775]};}
  function blocked(s,x,z,r){return s.posts.some(p=>Math.abs(x-p[0])<r+.23&&Math.abs(z-p[1])<r+.23)||s.benches.some(p=>Math.abs(x-p.x)<p.w/2+r&&Math.abs(z-p.z)<p.d/2+r)||Math.hypot(x-s.bell[0],z-s.bell[1])<s.bell[2]+r;}
- function register(data,nav,policy,world){for(const q of places){if(data.buildings.some(b=>b.id===q.id)||policy.approvedLabels.some(p=>p.id===q.id))throw Error('Duplicate plaza ID '+q.id);const anchor=world.nearest(...q.point,q.id!=='place-acro');if(anchor===null)throw Error('No existing approach '+q.id);nav.anchors[q.id]=anchor;data.buildings.push({id:q.id,name:q.name,p:q.polygon||poly(q.rect),h:0,landmarkOnly:true,facility:true,plaza72:true,center:q.point});policy.approvedLabels.push({id:q.id,name:q.name,number:'',displayName:q.name,category:'광장',zone:'',aliases:[],change:'승인 등록',note:'인접 건물·기존 보행면에 대응한 명칭 위치; 경계는 실측 아님'});}}
+ function register(data,nav,policy,world){for(const q of places){if(data.buildings.some(b=>b.id===q.id)||policy.approvedLabels.some(p=>p.id===q.id))throw Error('Duplicate plaza ID '+q.id);const anchor=q.id==='place-acro'&&nav.forecourt132?15356:world.nearest(...q.point,true);if(anchor===null)throw Error('No existing approach '+q.id);nav.anchors[q.id]=anchor;data.buildings.push({id:q.id,name:q.name,p:q.polygon||poly(q.rect),h:0,landmarkOnly:true,facility:true,plaza72:true,center:q.point});policy.approvedLabels.push({id:q.id,name:q.name,number:'',displayName:q.name,category:'광장',zone:'',aliases:[],change:'승인 등록',note:'인접 건물·기존 보행면에 대응한 명칭 위치; 경계는 실측 아님'});}}
  const regions=[{r:[34,166,46,179],kind:'plazaAbang72',id:'place-abang',only:['path','plaza','finishStone45']}];
  // Convex triangle clipping interpolates original XYZ, so every split retains the source plane.
  function clip(p,axis,v,positive){const out=[];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],da=(a[axis]-v)*(positive?1:-1),db=(b[axis]-v)*(positive?1:-1);if(da>=-1e-9)out.push(a);if((da>1e-9&&db< -1e-9)||(da< -1e-9&&db>1e-9)){const t=da/(da-db);out.push(a.map((x,j)=>x+(b[j]-x)*t));}}return out;}

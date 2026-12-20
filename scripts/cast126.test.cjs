@@ -5,10 +5,10 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {gunzipSync}=require('node:zlib');
 const dir=path.resolve(__dirname,'../dist/assets/cast126');
-const players=['jaha','dongdong','seolgi'];
+const players=['jaha','dongdong','seolgi','sol'];
 const cast=[...players,'bori','galpi','dahong','dinga','tani','ohu'];
 
-test('all nine character rigs have aligned vertices, valid indices and lossless HTTP fallback',()=>{
+test('all character rigs have aligned vertices, valid indices and lossless HTTP fallback',()=>{
   for(const id of cast){
     const bytes=fs.readFileSync(path.join(dir,id+'.bin'));
     assert.deepEqual(gunzipSync(fs.readFileSync(path.join(dir,id+'.packed.bin'))),bytes,id);

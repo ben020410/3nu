@@ -1,0 +1,23 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const pungsan = require('../dist/pungsan48.js');
+const nav = structuredClone(require('../dist/data/walk.json'));
+const venue = require('../dist/data/pungsan48.json');
+test('Pungsan arrival clears the canopy while the shared source node stays available', () => {
+  const original = nav.anchors[venue.id];
+  assert.equal(nav.anchors['vw/170'], original);
+  const neighbourEdge = nav.edges.find(edge => edge.includes(original));
+  const neighbour = neighbourEdge.find(node => node !== original);
+  const length = nav.points.length;
+  const edgeCount = nav.edges.length;
+  pungsan.prepare({ buildings: [] }, nav, venue);
+  const node = nav.anchors[venue.id];
+  assert.equal(node, length);
+  assert.equal(nav.anchors['vw/170'], original);
+  assert.deepEqual(nav.edges.at(-1), [neighbour, node]);
+  const [x,z,feet] = nav.points[node];
+  assert.equal(pungsan.blocked(venue, x,z,.82,feet), false);
+  pungsan.prepare({ buildings: [] }, nav, venue);
+  assert.equal(nav.points.length, length+1);
+  assert.equal(nav.edges.length, edgeCount+1);
+});

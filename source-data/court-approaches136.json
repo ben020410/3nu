@@ -1,0 +1,229 @@
+{
+  "basis": "BUILD135 mapped endpoints and local finished-pavement boundaries. Left and right are distances toward the approach from its endpoint. Preserve the original treads at modeled flights.",
+  "approaches": [
+    {
+      "id": "167984621",
+      "endpoint": [
+        -39.578,
+        173.937
+      ],
+      "receiver": "plaza",
+      "left": 15.9,
+      "right": 16.15,
+      "finish": "court"
+    },
+    {
+      "id": "248013967",
+      "endpoint": [
+        -40.621,
+        -74.763
+      ],
+      "receiver": "plaza",
+      "left": 14.65,
+      "right": 11.65,
+      "finish": "court"
+    },
+    {
+      "id": "361033659",
+      "endpoint": [
+        -133.139,
+        453.34
+      ],
+      "receiver": "plaza",
+      "left": 12.15,
+      "right": 12.15,
+      "finish": "court"
+    },
+    {
+      "id": "361033659",
+      "endpoint": [
+        -124.276,
+        461.822
+      ],
+      "receiver": "plaza",
+      "left": 12.15,
+      "right": 12.15,
+      "finish": "court"
+    },
+    {
+      "id": "377154956",
+      "endpoint": [
+        -275.901,
+        -258.607
+      ],
+      "receiver": "plaza",
+      "left": 8.4,
+      "right": 7.9,
+      "finish": "court"
+    },
+    {
+      "id": "456522812",
+      "endpoint": [
+        89.672,
+        438.801
+      ],
+      "receiver": "brick84",
+      "left": 0,
+      "right": 0,
+      "finish": "threshold"
+    },
+    {
+      "id": "460872138",
+      "endpoint": [
+        44.456,
+        456.779
+      ],
+      "receiver": "brick84",
+      "left": 0,
+      "right": 0,
+      "finish": "threshold"
+    },
+    {
+      "id": "460872143",
+      "endpoint": [
+        105.852,
+        441.206
+      ],
+      "receiver": "brick84",
+      "left": 4.4,
+      "right": 4.65,
+      "finish": "court"
+    },
+    {
+      "id": "481915886",
+      "endpoint": [
+        15.729,
+        -1172.378
+      ],
+      "receiver": "plaza",
+      "left": 0,
+      "right": 0,
+      "finish": "court"
+    },
+    {
+      "id": "481915888",
+      "endpoint": [
+        15.102,
+        -1154.411
+      ],
+      "receiver": "plaza",
+      "left": 11.4,
+      "right": 11.15,
+      "finish": "court"
+    },
+    {
+      "id": "481915893",
+      "endpoint": [
+        15.428,
+        -1031.591
+      ],
+      "receiver": "plaza",
+      "left": 13.65,
+      "right": 0.9,
+      "finish": "court"
+    },
+    {
+      "id": "481917515",
+      "endpoint": [
+        62.951,
+        -1103.393
+      ],
+      "receiver": "plaza",
+      "left": 8.15,
+      "right": 0.9,
+      "finish": "court"
+    },
+    {
+      "id": "481917517",
+      "endpoint": [
+        56.93,
+        -1084.82
+      ],
+      "receiver": "plaza",
+      "left": 4.9,
+      "right": 4.9,
+      "finish": "court",
+      "entireFlatInset": true
+    },
+    {
+      "id": "481917517",
+      "endpoint": [
+        32.744,
+        -1084.49
+      ],
+      "receiver": "plaza",
+      "left": 4.9,
+      "right": 4.9,
+      "finish": "court",
+      "entireFlatInset": true
+    },
+    {
+      "id": "481917517",
+      "endpoint": [
+        27.667,
+        -1085.214
+      ],
+      "receiver": "plaza",
+      "left": 4.9,
+      "right": 4.9,
+      "finish": "court",
+      "entireFlatInset": true
+    },
+    {
+      "id": "482207542",
+      "endpoint": [
+        18.945,
+        -1172.317
+      ],
+      "receiver": "plaza",
+      "left": 3.15,
+      "right": 3.15,
+      "finish": "court",
+      "entireFlatInset": true
+    },
+    {
+      "id": "482456403",
+      "endpoint": [
+        523.684,
+        245.65
+      ],
+      "receiver": "plaza",
+      "left": 0,
+      "right": 0,
+      "finish": "threshold"
+    },
+    {
+      "id": "482456404",
+      "endpoint": [
+        552.155,
+        281.84
+      ],
+      "receiver": "plaza",
+      "left": 0,
+      "right": 0,
+      "finish": "threshold"
+    },
+    {
+      "id": "875251697",
+      "endpoint": [
+        -51.419,
+        433.28
+      ],
+      "receiver": "plaza",
+      "left": 15.9,
+      "right": 12.65,
+      "finish": "court"
+    },
+    {
+      "id": "482207540",
+      "endpoint": [
+        63.419,
+        -1144.926
+      ],
+      "receiver": "plaza",
+      "left": 41.4,
+      "right": 41.4,
+      "finish": "court"
+    }
+  ]
+}

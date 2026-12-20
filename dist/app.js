@@ -1,7 +1,8 @@
 /* Static campus map. x=east, z=north. Community and multiplayer use the local same-origin server. */
 (async()=>{const retired=Object.fromEntries(['jump','sprint','ascend','descend','flightControls','motionControls','viewMode','character','quality','zoomValue'].map(id=>[id,document.createElement(['viewMode','character','quality'].includes(id)?'select':'button')]));Object.assign(retired,{destination:document.createElement('select'),reset:document.createElement('button'),visit:document.createElement('button')});const $=id=>document.getElementById(id)||retired[id],B=BABYLON;let bootEngine117=null,bootMemory117=null;try{
-for(const [id,values]of Object.entries({character:['rio','baekhak','cat'],quality:['standard','high'],viewMode:['walk']}))for(const v of values){const o=document.createElement('option');o.value=v;retired[id].append(o);}
+for(const [id,values]of Object.entries({character:CharacterStyle125.kinds,quality:['standard','high'],viewMode:['walk']}))for(const v of values){const o=document.createElement('option');o.value=v;retired[id].append(o);}
 await window.Title105?.begin?.();
+const appearance158=new URLSearchParams(location.search).has('bake119')?null:import('./winter156.js?v=163moa1').catch(error=>console.warn('Campus appearance unavailable',error));
 const mark93=name=>{globalThis.performance?.mark?.('3nu:'+name);window.Title105?.mark(name)};mark93('app-start');
 // BUILD104: let loading UI/input paint between unchanged construction batches.
 let yieldAt104=performance.now();async function yield104(force=false){if(force||performance.now()-yieldAt104>=12){if(document.hidden&&matchMedia('(pointer:coarse)').matches)await new Promise(resolve=>{function visible(){if(!document.hidden){document.removeEventListener('visibilitychange',visible);resolve();}}document.addEventListener('visibilitychange',visible);});if(window.Title105?.failedState)throw Error('Startup interrupted');await (!matchMedia('(pointer:coarse)').matches&&globalThis.scheduler?.yield?globalThis.scheduler.yield():new Promise(resolve=>setTimeout(resolve,0)));yieldAt104=performance.now();}}
@@ -9,23 +10,26 @@ async function bootFetch113(url){const controller=new AbortController(),timer=se
 const loading=t=>window.Title105?.stage(t);
 const castReady126=CampusCast126.prepare(Object.values(CampusCast126.species));castReady126.catch(()=>{});loading('캠퍼스 지도를 읽고 있어요.');
 if(location.search.includes("touch"))document.body.classList.add("touch");
-const [data,places,nav,architecture,officialProfiles,mapPlan50,engineering40,finish41,civic42,finish43,landmark44,humanities45,pungsan48,identities49,remove86,remove88,red90,plaza89,plaza88,field87]=await Promise.all(['data/campus.json','data/places.json','data/walk.json','data/architecture.json','data/official-profiles.json','data/map-zones50.json','data/engineering40.json','data/finish41.json','data/civic42.json','data/finish43.json','data/landmark44.json','data/humanities45.json','data/pungsan48.json','data/identities49.json','data/remove86.json?v=86','data/remove88.json?v=88','data/red90.json?v=90','data/plaza89.json?v=89','data/plaza88.json?v=88','data/field87.json?v=87'].map(async url=>{const r=await bootFetch113(url.includes('?')?url:url+'?v='+(url==='data/map-zones50.json'?'91':'50'));if(!r.ok)throw Error('데이터 로딩 실패: '+url);return r.json()}));
+const [data,places,nav,architecture,officialProfiles,mapPlan50,engineering40,finish41,civic42,finish43,landmark44,humanities45,pungsan48,identities49,remove86,remove88,red90,plaza89,plaza88,field87]=await Promise.all(['data/campus.json?v=146u','data/places.json','data/walk.json','data/architecture.json','data/official-profiles.json?v=144','data/map-zones50.json','data/engineering40.json','data/finish41.json','data/civic42.json','data/finish43.json','data/landmark44.json','data/humanities45.json','data/pungsan48.json','data/identities49.json','data/remove86.json?v=86','data/remove88.json?v=88','data/red90.json?v=90','data/plaza89.json?v=89','data/plaza88.json?v=88','data/field87.json?v=87'].map(async url=>{const r=await bootFetch113(url.includes('?')?url:url+'?v='+(url==='data/map-zones50.json'?'91':'50'));if(!r.ok)throw Error('데이터 로딩 실패: '+url);return r.json()}));
 mark93('data-ready');
 Remove86.prepare(data,nav,identities49,remove86,earcut);Remove88.prepare(data,nav,identities49,remove88,earcut);Identity49.apply(data,places,nav,identities49);
 data.buildings=data.buildings.filter(b=>!b.suppressedDuplicate14);
-for(const b of data.buildings)if(officialProfiles[b.id])b.officialProfile=officialProfiles[b.id];
-PlaceNames.prepare(data,places);prepareLandmarkGeometry(data);prepareCentralCluster(data);Library17.prepare(data,nav);Library37.prepare(data,nav);Library38.prepare(data,nav);Acro39.prepare(data,nav);Student22.prepare(data,nav);prepareEngineering(data,architecture);preparePhotoMasses27(data);Engineering35.prepare(data,nav);Engineering36.prepare(data,nav);Landmarks30.prepare(data,nav);Engineering40.prepare(data,nav,engineering40);Finish41.prepare(data,nav,finish41);Civic42.prepare(data,nav,civic42);Finish43.prepare(data,nav,finish43);Landmark44.prepare(data,nav,landmark44);Humanities45.prepare(data,nav,humanities45);Pungsan48.prepare(data,nav,pungsan48);
-Red90.prepare(red90,earcut);Plaza89.prepare(plaza89,earcut);Plaza88.prepare(plaza88,earcut);Field87.prepare(data,nav,field87,earcut);Repair85.prepare(data,nav,await bootFetch113('data/repair85.json?v=85').then(r=>r.json()),earcut);Brick84.prepare(earcut,data);Kyu79.prepare(data);Arts78.prepare(data,nav);Surface74.prepare(nav);Waterfall73.prepare(nav);Plazas72.prepare(nav);Tennis81.prepare(nav);loading('걸어갈 길을 연결하고 있어요.');const world=WalkCore.create(data,nav);window.campusWorld=world;mark93('world-ready');
-for(const f of [...nav.facilities||[],...nav.reviewFacilities||[]]){const c=f.outer.reduce((a,p)=>[a[0]+p[0]/f.outer.length,a[1]+p[1]/f.outer.length],[0,0]);data.buildings.push({id:f.id,name:f.name,p:f.outer,h:0,landmarkOnly:true,facility:true});nav.anchors[f.id]=world.nearest(c[0],c[1],false);places.push({id:f.id,number:'',name:f.name,zone:'',category:'야외 시설',description:f.kind==='baseball'?'공식 지도와 위성영상의 흙 경기면·펜스. 베이스와 파울라인은 미확인입니다.':'공식 지도·위성영상과 공개 윤곽을 대조한 야외시설입니다. 세부 치수는 추정입니다.',aliases:[f.name],verification:'자료 대조 · 세부 치수 추정',sources:[f.source]});}
+for(const b of data.buildings)if(officialProfiles[b.id])b.officialProfile=officialProfiles[b.id];else{const profile=Facades130.newProfile(b);if(profile)b.officialProfile=profile;}
+Facades130.prepareWalk(data);PlaceNames.prepare(data,places);prepareLandmarkGeometry(data);prepareCentralCluster(data);Library17.prepare(data,nav);Library37.prepare(data,nav);Library38.prepare(data,nav);Acro39.prepare(data,nav);Student22.prepare(data,nav);prepareEngineering(data,architecture);preparePhotoMasses27(data);Engineering35.prepare(data,nav);Engineering36.prepare(data,nav);Landmarks30.prepare(data,nav);Engineering40.prepare(data,nav,engineering40);Finish41.prepare(data,nav,finish41);Civic42.prepare(data,nav,civic42);Finish43.prepare(data,nav,finish43);Landmark44.prepare(data,nav,landmark44);Humanities45.prepare(data,nav,humanities45);Pungsan48.prepare(data,nav,pungsan48);
+Red90.prepare(red90,earcut);Plaza89.prepare(plaza89,earcut);Plaza88.prepare(plaza88,earcut);Field87.prepare(data,nav,field87,earcut);Repair85.prepare(data,nav,await bootFetch113('data/repair85.json?v=150b').then(r=>r.json()),earcut);Brick84.prepare(earcut,data);Kyu79.prepare(data);window.TourHeritage144?.prepare?.(nav);Arts78.prepare(data,nav);Surface74.prepare(nav);Waterfall73.prepare(nav);Plazas72.prepare(nav);Tennis81.prepare(nav);loading('걸어갈 길을 연결하고 있어요.');window.CafeLibrary145.prepare(nav);const world=WalkCore.create(data,nav);window.campusWorld=world;mark93('world-ready');
+for(const f of [...nav.facilities||[],...nav.reviewFacilities||[]]){const c=f.outer.reduce((a,p)=>[a[0]+p[0]/f.outer.length,a[1]+p[1]/f.outer.length],[0,0]);data.buildings.push({id:f.id,name:f.name,p:f.outer,h:0,landmarkOnly:true,facility:true});if(f.id!=='main-lawn'||nav.anchors[f.id]==null)nav.anchors[f.id]=world.nearest(c[0],c[1],false);places.push({id:f.id,number:'',name:f.name,zone:'',category:'야외 시설',description:f.kind==='baseball'?'공식 지도와 위성영상의 흙 경기면·펜스. 베이스와 파울라인은 미확인입니다.':'공식 지도·위성영상과 공개 윤곽을 대조한 야외시설입니다. 세부 치수는 추정입니다.',aliases:[f.name],verification:'자료 대조 · 세부 치수 추정',sources:[f.source]});}
 const bc=nav.outdoor.lawn.bear15.center;data.buildings.push({id:'snubear',name:'대형 스누베어',p:(()=>{const [a,b]=nav.outdoor.lawn.bear15.bounds42;return[a,[b[0],a[1]],b,[a[0],b[1]]];})(),h:20.003633497905724,base:nav.outdoor.lawn.base+nav.outdoor.lawn.rise,landmarkOnly:true,facility:true});places.push({id:'snubear',name:'대형 스누베어',number:'',category:'야외 시설',zone:'',aliases:['스누베어'],description:'첨부 사진의 앉은 모습. 설치 위치는 탐험용 배치입니다.'});nav.anchors.snubear=nav.outdoor.lawn.bear15.anchor42;places.push(...nav.extraPlaces);data.buildings.push({id:'gate',name:'정문',p:[nav.gate.center,[nav.gate.center[0]+.1,nav.gate.center[1]]],h:16,landmarkOnly:true});
 Plazas72.register(data,nav,identities49,world);Identity49.register(data,places,nav,identities49);FacilityLabels.prepare(data,nav,world);
 loading('탐방 화면을 열고 있어요.');const engine=new B.Engine($('world'),!matchMedia('(pointer:coarse)').matches,{preserveDrawingBuffer:false,stencil:true});bootEngine117=engine;engine.setHardwareScalingLevel(1);const scene=new B.Scene(engine);bootMemory117=compactBootGeometry117(B,scene);engine.onContextLostObservable.add(()=>{if(!window.Title105?.readyState){engine.stopRenderLoop();window.Title105?.fail('그래픽 준비가 중단됐어요. 다른 탭과 앱을 닫은 뒤 다시 시도해 주세요.');}});scene.clearColor=B.Color4.FromHexString('#c9e6f6ff');scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogDensity=.000095;scene.fogColor=B.Color3.FromHexString('#c9e6f6');scene.collisionsEnabled=true;scene.blockMaterialDirtyMechanism=true;
 const V=(x,y,z)=>new B.Vector3(x,y,z);const sky29=createClearSky29(B,scene),sky=sky29.sky;const light=new B.HemisphericLight('sky',V(.3,1,.2),scene);light.intensity=.72;light.groundColor=B.Color3.FromHexString('#bdcbd5');const sun=new B.DirectionalLight('sun',V(-.55,-1,.4),scene);sun.intensity=.68;sun.diffuse=B.Color3.FromHexString('#fff8ec');
 function mat(n,c){const m=new B.StandardMaterial(n,scene);m.diffuseColor=B.Color3.FromHexString(c);m.specularColor=B.Color3.Black();return m}const roofMaterials104=new Map();function genericRoof104(color){if(!roofMaterials104.has(color))roofMaterials104.set(color,mat('roof-shared104-'+color,color));return roofMaterials104.get(color)}const grass=mat('grass','#8ebc76'),roadMat=mat('road','#dfd8c1'),wallMats=['#ede9df','#e5d5c3','#d9e2df','#e8e1d5'].map((c,i)=>mat('wall'+i,c)),roofMat=mat('roof','#647e77');
 const [xmin,zmin,xmax,zmax]=nav.bounds,N=nav.terrain.n,H=nav.terrain.values;const height=world.height;
-loading('캠퍼스 지형과 도로를 펼치고 있어요.');const entry126=CampusSession126.entry(nav,world);scene.metadata={...scene.metadata,entry126};const groundStats=await buildGround(B,scene,nav,yield104);mark93('ground-ready');await yield104(true);const ringStats=RingRoad33.build(B,scene,nav.ring33,(x,z)=>world.terrain(x,z));
+loading('캠퍼스 지형과 도로를 펼치고 있어요.');const entry126=CampusSession126.entry(nav,world);
+// A first visit from the newcomer menu opens on the paved side of the gate.
+const freshStart151=window.fresh146&&entry126?.kind==='lawn'?gateArrival147():null;
+scene.metadata={...scene.metadata,entry126:freshStart151?{kind:'gate',x:freshStart151.position.x,z:freshStart151.position.z}:entry126};const groundStats=await buildGround(B,scene,nav,yield104);mark93('ground-ready');await yield104(true);const ringStats=RingRoad33.build(B,scene,nav.ring33,(x,z)=>world.terrain(x,z));
 data.buildings.forEach(b=>b.center=b.p.reduce((s,p)=>[s[0]+p[0]/b.p.length,s[1]+p[1]/b.p.length],[0,0]));data.renderBuildings=data.buildings.flatMap(b=>b.renderParts?b.renderParts.map((p,i)=>({...b,...p,id:b.id+'-part'+i})):b);
-loading('건물과 광장을 불러오고 있어요.');const static119=await createStaticBuildings119(B,scene,data.renderBuildings);buildLandmarks30(B,scene,{...nav.landmarks30,rails:nav.landmarks30.rails.filter(q=>!q.civic42&&!q.landmark44),surfaces:nav.landmarks30.surfaces.filter(q=>!q.engineering35&&!q.engineering40&&!q.civic42&&!q.landmark44)});await yield104();Facades57.finishLandmark(B,scene);await yield104();Engineering35.build(B,scene,nav.engineering35);await yield104();Engineering40.build(B,scene,nav.engineering40);await yield104();Civic42.build(B,scene,nav.civic42);await yield104();Landmark44.build(B,scene,nav.landmark44);await yield104();Jaha82.build(B,scene,world,nav.landmark44);await yield104();Humanities45.build(B,scene,nav.humanities45);await yield104();Logo30136.render(B,scene,nav.engineering35);await yield104();Engineering36.build(B,scene,nav.engineering36);await yield104();buildLibrary17(B,scene,nav.library17);await yield104();buildStudent22(B,scene,nav.student21);const colliders=[];for(const [i,b]of data.renderBuildings.entries()){await yield104();let cx=b.p.reduce((s,p)=>s+p[0],0)/b.p.length,cz=b.p.reduce((s,p)=>s+p[1],0)/b.p.length;b.center=[cx,cz];if(static119&&await static119.build(b))continue;if(b.library17||b.landmark30)continue;if(Arts78.build(B,scene,b,height))continue;if(Facades71.build(B,scene,b,height))continue;if(Facades70.build(B,scene,b,height))continue;if(Facades69.build(B,scene,b,height))continue;if(Facades68.build(B,scene,b,height))continue;if(Facades67.build(B,scene,b,height))continue;if(Facades66.build(B,scene,b,height))continue;if(Facades64.build(B,scene,b,height))continue;if(Facades63.build(B,scene,b,height))continue;if(Facades62.build(B,scene,b,height))continue;if(Facades61.build(B,scene,b,height))continue;if(Facades60.build(B,scene,b,height))continue;if(Facades59.build(B,scene,b,height))continue;if(Facades58.build(B,scene,b,height))continue;if(Facades57.build(B,scene,b,height))continue;if(Facades56.build(B,scene,b,height))continue;if(Facades54.build(B,scene,b,height))continue;if(Facades53.build(B,scene,b,height))continue;if(b.utilityHeight14){buildUtility14(B,scene,b,height);continue;}if(b.structure13){buildTaggedStructure(B,scene,b,height);continue;}if(b.reviewModel){buildReviewBuilding(B,scene,b,height);continue;}if(b.landmarkOnly)continue;if(b.engineering){buildEngineering(B,scene,b,height);continue;}if(b.clusterProfile){buildCentralBuilding(B,scene,b,data,height);continue;}if(b.model){buildLandmark(B,scene,b,height);continue;}if(b.officialProfile){buildOfficialBuilding(B,scene,b,height);continue;}let base=Math.min(...b.p.map(p=>height(...p)))-2,top=height(cx,cz)+b.h;b.base=base;b.top=top;const shape=b.p.map(p=>V(p[0],0,p[1]));const mesh=B.MeshBuilder.ExtrudePolygon('building-'+b.id,{shape,holes:(b.holes||[]).map(h=>h.map(p=>V(p[0],0,p[1]))),depth:top-base,sideOrientation:B.Mesh.DOUBLESIDE},scene,earcut);mesh.position.y=top;mesh.material=wallMats[(b.renderStyleIndex49??i)%4];mesh.checkCollisions=true;mesh.freezeWorldMatrix();colliders.push(mesh);const roof=B.MeshBuilder.CreatePolygon('roof-'+b.id,{shape,holes:(b.holes||[]).map(h=>h.map(p=>V(p[0],0,p[1]))),sideOrientation:B.Mesh.DOUBLESIDE},scene,earcut);roof.position.y=top+.1;roof.material=genericRoof104(b.roof||'#96a79b');roof.freezeWorldMatrix();}
+loading('건물과 광장을 불러오고 있어요.');const static119=await createStaticBuildings119(B,scene,data.renderBuildings);buildLandmarks30(B,scene,{...nav.landmarks30,rails:nav.landmarks30.rails.filter(q=>!q.civic42&&!q.landmark44),surfaces:nav.landmarks30.surfaces.filter(q=>!q.engineering35&&!q.engineering40&&!q.civic42&&!q.landmark44)});await yield104();Facades57.finishLandmark(B,scene);await yield104();Engineering35.build(B,scene,nav.engineering35);await yield104();Engineering40.build(B,scene,nav.engineering40);await yield104();Civic42.build(B,scene,nav.civic42);await yield104();Landmark44.build(B,scene,nav.landmark44);await yield104();Jaha82.build(B,scene,world,nav.landmark44);await yield104();Humanities45.build(B,scene,nav.humanities45);await yield104();Logo30136.render(B,scene,nav.engineering35);await yield104();Engineering36.build(B,scene,nav.engineering36);await yield104();buildLibrary17(B,scene,nav.library17);await yield104();buildStudent22(B,scene,nav.student21);const colliders=[];for(const [i,b]of data.renderBuildings.entries()){await yield104();let cx=b.p.reduce((s,p)=>s+p[0],0)/b.p.length,cz=b.p.reduce((s,p)=>s+p[1],0)/b.p.length;b.center=[cx,cz];if(static119&&await static119.build(b))continue;if(window.TourLandmarks144?.build?.(B,scene,b,height))continue;if(b.library17||b.landmark30)continue;if(Facades130.buildShelter(B,scene,b,height))continue;if(Arts78.build(B,scene,b,height))continue;if(Facades71.build(B,scene,b,height))continue;if(Facades70.build(B,scene,b,height))continue;if(Facades69.build(B,scene,b,height))continue;if(Facades68.build(B,scene,b,height))continue;if(Facades67.build(B,scene,b,height))continue;if(Facades66.build(B,scene,b,height))continue;if(Facades64.build(B,scene,b,height))continue;if(Facades63.build(B,scene,b,height))continue;if(Facades62.build(B,scene,b,height))continue;if(Facades61.build(B,scene,b,height))continue;if(Facades60.build(B,scene,b,height))continue;if(Facades59.build(B,scene,b,height))continue;if(Facades58.build(B,scene,b,height))continue;if(Facades57.build(B,scene,b,height))continue;if(Facades56.build(B,scene,b,height))continue;if(Facades54.build(B,scene,b,height))continue;if(Facades53.build(B,scene,b,height))continue;if(b.utilityHeight14){buildUtility14(B,scene,b,height);continue;}if(b.structure13){buildTaggedStructure(B,scene,b,height);continue;}if(b.reviewModel){buildReviewBuilding(B,scene,b,height);continue;}if(b.landmarkOnly)continue;if(b.engineering){buildEngineering(B,scene,b,height);continue;}if(b.clusterProfile){buildCentralBuilding(B,scene,b,data,height);continue;}if(b.model){buildLandmark(B,scene,b,height);continue;}if(b.officialProfile){buildOfficialBuilding(B,scene,b,height);continue;}let base=Math.min(...b.p.map(p=>height(...p)))-2,top=height(cx,cz)+b.h;b.base=base;b.top=top;const shape=b.p.map(p=>V(p[0],0,p[1]));const mesh=B.MeshBuilder.ExtrudePolygon('building-'+b.id,{shape,holes:(b.holes||[]).map(h=>h.map(p=>V(p[0],0,p[1]))),depth:top-base,sideOrientation:B.Mesh.DOUBLESIDE},scene,earcut);mesh.position.y=top;mesh.material=wallMats[(b.renderStyleIndex49??i)%4];mesh.checkCollisions=true;mesh.freezeWorldMatrix();colliders.push(mesh);const roof=B.MeshBuilder.CreatePolygon('roof-'+b.id,{shape,holes:(b.holes||[]).map(h=>h.map(p=>V(p[0],0,p[1]))),sideOrientation:B.Mesh.DOUBLESIDE},scene,earcut);roof.position.y=top+.1;roof.material=genericRoof104(b.roof||'#96a79b');roof.freezeWorldMatrix();if(Exteriors150.plain.has(b.id))Exteriors150.build(B,scene,b,top-b.h,b.h);}
 await scene.metadata?.residency123?.warm();mark93('buildings-ready');
 // Roads are unioned polygons baked into the single terrain material: no overlapping floating strips.
 await yield104(true);const details=addCampusDetails(B,scene,data,nav,height);
@@ -83,14 +87,35 @@ $('zoom').value=Math.round((followDistance-6)/59*9);$('zoomValue').textContent=f
 const updateLabels=createBuildingLabels(B,scene,engine,camera,data,$('buildingLabels'),height);
 const landmarks=[...new Map([...data.buildings.filter(b=>b.label49),...(data.facilityLabels||[]).map(q=>q.model)].map(b=>[b.id,b])).values()];for(const b of landmarks)if(!b.place)b.place={name:b.label49?.name||b.name,number:'',aliases:[]};
 if(new URLSearchParams(location.search).has('audit49'))installIdentityAudit49(B,scene,data,nav,world,identities49);const visited=new Set();
-function displayName(b){return PlaceNames.format(b)}
+function displayName(b){
+ const n=b?.place?.number;
+ if(n==='76')return '4식당(76동)';
+ if(n==='75-1')return '3식당(75-1동)';
+ return PlaceNames.format(b);
+}
 let orbitZoom=1,viewMode='walk',speedMultiplier=NUSettings.read('speed'),uiBusy=false;
 $('speed').value=speedMultiplier;function speedLabel(){$('speedValue').textContent=speedMultiplier.toFixed(1)+'×';$('speed').setAttribute('aria-valuetext',speedMultiplier.toFixed(1)+'배')}speedLabel();try{localStorage.setItem('gwanak.speed',speedMultiplier)}catch{}$('speed').oninput=()=>{speedMultiplier=Math.max(.5,Math.min(3,Math.round(Number($('speed').value)*2)/2));speedLabel();try{localStorage.setItem('gwanak.speed',String(speedMultiplier))}catch{}};
 const settings=$('settings'),profileStorage113=(()=>{try{return window.localStorage}catch{return null}})();let profile=PlayerState.load(profileStorage113);
 const startIntent121=window.Title105?.startIntent;if(startIntent121)profile.character=startIntent121.character;
 $('nickname').value=startIntent121?.nickname||'';
-let appliedStyle125;
-function syncCharacter(){document.querySelectorAll('input[name="avatar"]').forEach(e=>e.checked=e.value===profile.character);$('character').value=profile.character;rig.setCharacter(profile.character);appliedStyle125=CharacterStyle125.load(profileStorage113,profile.character);rig.setStyle(appliedStyle125);}
+let appliedStyle125, freshVisit154=null;
+ // The newcomer guide borrows the avatar for one visit. Restore the free-roam
+ // choice before the title picker renders, even when storage is unavailable.
+ function beginFresh154(){
+  if(freshVisit154)return;
+  freshVisit154={previous:profile.character,style:null};
+  profile.character='sol';
+ }
+ function endFresh154(){
+  if(!freshVisit154)return;
+  profile.character=freshVisit154.previous;
+  freshVisit154=null;syncCharacter();
+ }
+ function styleFor154(kind=profile.character){
+  return freshVisit154?.style?CharacterStyle125.normalize({...freshVisit154.style,kind}):CharacterStyle125.load(profileStorage113,kind);
+ }
+ if(window.fresh146)beginFresh154();
+function syncCharacter(){document.querySelectorAll('input[name="avatar"]').forEach(e=>e.checked=e.value===profile.character);$('character').value=profile.character;rig.setCharacter(profile.character);appliedStyle125=styleFor154();rig.setStyle(appliedStyle125);}
 syncCharacter();
 if(entry126){const y=entry126.y??world.floorAt(entry126.x,entry126.z,nav.outdoor.lawn.base+nav.outdoor.lawn.rise)+.95;player.position.set(entry126.x,y,entry126.z);if(entry126.kind==='resume'){yaw=entry126.yaw;pitch=entry126.pitch;player.rotation.y=entry126.facing;}}
 const entryPosition125=player.position.clone();let entryYaw126=yaw,entryFacing126=player.rotation.y,recoverPose126=entry126?.kind==='resume',mobileSession126;
@@ -116,16 +141,16 @@ function toggleFlight125(){
   }
  }
  clear();autoWalk=false;JumpCore.reset(jump);
- verticalTarget125={y:next,landing:flying};
+ verticalTarget125={from:y,y:next,landing:flying,elapsed:0,duration:flying?JumpCore.landingDuration(distance):distance/4};
  flying=true;
  if(target&&!arrived52)choose(target);
  $('world').focus();
 }
 function applyCharacter(type){
- profile.character=type;syncCharacter();PlayerState.save(profileStorage113,profile);
+ profile.character=type;syncCharacter();if(!freshVisit154)PlayerState.save(profileStorage113,profile);
  return true;
 }
-document.querySelectorAll('input[name="avatar"]').forEach(e=>e.addEventListener('change',()=>{profile.character=e.value;syncCharacter();PlayerState.save(profileStorage113,profile)}));
+document.querySelectorAll('input[name="avatar"]').forEach(e=>e.addEventListener('change',()=>applyCharacter(e.value)));
 $('character').onchange=()=>applyCharacter($('character').value);
 function setVisitNickname(value){
  const name=PlayerState.nickname(value);
@@ -154,17 +179,53 @@ for(const [id,value]of [['ascend',1],['descend',-1]]){const b=$(id);b.addEventLi
 $('viewMode').onchange=e=>{viewMode=e.target.value;orbitZoom=followDistance/32;clear();try{localStorage.setItem('3nu.view',viewMode)}catch{}};
 document.querySelectorAll('button:not(#ascend):not(#descend),select,input').forEach(el=>{el.addEventListener('pointerdown',()=>{clear();uiBusy=true});el.addEventListener('focus',clear)});window.addEventListener('pointerup',()=>uiBusy=false);window.addEventListener('pointercancel',()=>uiBusy=false);
 let routePath=null,routeIndex=0,autoWalk=false,routeMesh=null,routeDistance=0,sprint=false,arrived52=false,touchSprint=false,touchUp=false,touchDown=false;
-const flightPlanner94=FlightNavigation94.create(B,scene,world,nav);let routeError94='',manualFlight94=false;
+const flightPlanner94=FlightNavigation94.create(B,scene,world,nav,data.buildings,mapPlan50.zones);let nearArrival128=null,routeError94='',manualFlight94=false;
 const guidance52=Navigation52.create(B,scene),guidanceHint52=document.createElement('div');guidanceHint52.id='guidance52Hint';guidanceHint52.hidden=true;document.body.append(guidanceHint52);
-function destination52(b){if(b?.point125)return b.point125;const p=b&&nav.points[nav.anchors[b.id]];if(!p)return null;return[p[0],p[1],world.floorAt(p[0],p[1],p[2]??height(p[0],p[1]))];}
+function facilityLabel146(f){
+ const where=f.number==='500'&&f.floor==='A동 1층'?'500A동 · 1층':[f.number+'동',f.floor].filter(Boolean).join(' · ');
+ if(f.name==='관정 후생시설 문구점')return '관정 문구점 · 공용 통로';
+ if(f.number==='500')return f.floor?'나인온스버거 · 500A동 1층 안쪽':'자연대 편의점 · 500동 앞 계단';
+ if(f.name.includes(f.number+'동점'))return f.name;
+ return (f.label||f.name)+' · '+where;
+}
+function entranceFor(b){return b?.entrance131||nav.exteriorArrivals[b?.id]?.[0];}
+function arrivalNode(b){return entranceFor(b)?.node??nav.anchors[b?.id];}
+function destination52(b){if(b?.door146)return b.door146.end;if(b?.shop145)return b.shop145.end;if(b?.point125)return b.point125;const p=b&&nav.points[arrivalNode(b)];if(!p)return null;return[p[0],p[1],world.floorAt(p[0],p[1],p[2]??height(p[0],p[1]))];}
 const {detour,createWorldPicking}=await import('./world-movement125.js');
 let repair125=null,failedEdges125=new Set(),repairCount125=0,seatIntent125=0,journey125=null;
-function routeTo(b){
+function routeTo(b,origin){
  routeError94='';const end=destination52(b);if(!end)return null;
- const start=[player.position.x,player.position.z,player.position.y-.95],distance=Math.hypot(end[0]-start[0],end[1]-start[1]);
+ const start=origin||[player.position.x,player.position.z,player.position.y-.95],distance=Math.hypot(end[0]-start[0],end[1]-start[1]);
+ if(!origin&&!flying&&!b.waypoints125&&b.door146?.anchor!==4141&&!(distance<20&&world.canWalkTo(start,end))){
+  const exit=cafes145?.navigation.leaveTerrace(start);
+  if(exit){
+   const tail=routeTo(b,exit.at(-1));
+   if(tail){const coords=exit.concat(tail.coords.slice(1));return {...tail,coords,distance:FlightNavigation94.remaining(coords,1,start)};}
+  }
+ }
+ if(b.shop145||b.door146){
+  const route=b.door146?cafes145.navigation.followDoor(b.door146,start,failedEdges125,flying?flightPlanner94:null):cafes145.navigation.route(b,start,failedEdges125,flying?flightPlanner94:null);
+  if(route?.ok===false){routeError94=route.reason;return null}
+  return route;
+ }
  if(flying){
   if(b.kind125==='level')return {mode:'flight',coords:[start,end],distance};
-  const result=flightPlanner94.plan(start,end);if(!result.ok){routeError94=result.reason;return null;}return result;
+  const result=flightPlanner94.plan(start,end,b.point125?null:arrivalNode(b));if(!result.ok){routeError94=result.reason;return null;}return result;
+ }
+ if((b.id==='main-lawn'||b.id==='snubear')&&!b.waypoints125){
+  const lawn=nav.outdoor.lawn,dx=start[0]-lawn.center[0],dz=start[1]-lawn.center[1];
+  const u=dx*lawn.u[0]+dz*lawn.u[1],v=dx*lawn.v[0]+dz*lawn.v[1];
+  if(start[2]<lawn.base+1&&Math.abs(u)<49.42&&v> -42.60&&v<44.42){
+   // The parking floor reaches the upper lawn around the outer edge of the deck.
+   // Using the horizontal distance alone sends players to the slab overhead.
+   // A link saved on the old lower floor may still start inside. Walk
+   // out toward the public apron. New paths can never enter the garage.
+   const exit=[
+    start,[-136.297,233.543,88.756],[-124.297,245.543,92.736],
+    [-122.797,245.543,lawn.base+lawn.rise],end
+   ];
+   return routeTo({...b,waypoints125:exit});
+  }
  }
  if(b.waypoints125){
   const course=b.waypoints125;
@@ -179,9 +240,16 @@ function routeTo(b){
   const coords=join?[start,...course.slice(join)]:[...approach.coords,...course.slice(1)];
   return {coords,distance:FlightNavigation94.remaining(coords,1,start)};
  }
- if(distance<45&&!failedEdges125.size)return {coords:[start,end],distance};
- const to=b.point125?(world.nearest(end[0],end[1],true)??world.nearest(end[0],end[1])):nav.anchors[b.id];
+ if(distance<45&&!failedEdges125.size&&world.canWalkTo(start,end))return {coords:[start,end],distance};
+ const to=b.point125?(world.nearest(end[0],end[1],true)??world.nearest(end[0],end[1])):arrivalNode(b);
  let path=world.pathFromPosition(start,to,failedEdges125);
+ if(!path&&!origin&&!b.point125){
+  const exit=cafes145?.navigation.leaveNaturalTerrace(start);
+  if(exit){
+   const tail=routeTo(b,exit.at(-1));
+   if(tail){const coords=exit.concat(tail.coords.slice(1));return {...tail,coords,distance:FlightNavigation94.remaining(coords,1,start)};}
+  }
+ }
  // A tapped lawn position can also be nearest to an isolated node on arrival.
  if(!path&&b.point125){
   const from=world.nearest(start[0],start[1],true)??world.nearest(start[0],start[1]);
@@ -190,7 +258,7 @@ function routeTo(b){
  }
  if(!path)return null;
  const coords=[start];
- for(const id of path.nodes)coords.push(world.lawnRoutePoint(nav.points[id],coords.at(-1)));
+ for(const id of path.nodes)coords.push(world.walkRoutePoint(nav.points[id],coords.at(-1)));
  if(b.point125)coords.push(end);
  return {...path,coords,distance:path.distance+Math.hypot(start[0]-coords[1][0],start[1]-coords[1][1])};
 }
@@ -249,17 +317,58 @@ function levelFlightClear125(x,z){
 }
 let routeSignature52='';
 function drawRoute(){const signature=routePath?JSON.stringify(routePath.coords):'';if(signature===routeSignature52)return;routeSignature52=signature;if(!routePath){if(routeMesh)routeMesh.dispose();routeMesh=null;return;}const points=routePath.coords.map(p=>V(p[0],(routePath.mode==='flight'?p[2]:world.floorAt(p[0],p[1],p[2]??height(p[0],p[1])))+.35,p[1]));if(routeMesh&&routeMesh.getTotalVertices()===points.length)B.MeshBuilder.CreateLines('route',{points,instance:routeMesh},scene);else{if(routeMesh)routeMesh.dispose();routeMesh=B.MeshBuilder.CreateLines('route',{points,updatable:true},scene);}routeMesh.color=B.Color3.FromHexString('#d3a347');routeMesh.isPickable=false;}
-function choose(b){seatIntent125++;repair125=null;repairCount125=0;failedEdges125.clear();stuckTime=0;manualFlight94=false;target=b;arrived52=false;autoWalk=false;routePath=routeTo(b);routeIndex=1;routeDistance=routePath?.distance||0;guidance52.update({active:false});guidanceHint52.hidden=true;$('destination').value=b?.id||'';$('autoWalk').hidden=!b||!routePath;$('autoWalk').textContent='길안내 시작';drawRoute();drawResults();campusMap50.selectDestination(b);return{ok:!b||!!routePath,error:routeError94||(!destination52(b)?'등록된 도착 지점이 없어 안내할 수 없어요.':'연결 가능한 길을 찾지 못했어요. 가까운 길로 이동한 뒤 다시 선택해 주세요.')};}
+let linkedWalk163=null;
+function choose(b){linkedWalk163=null;nearArrival128=null;seatIntent125++;repair125=null;repairCount125=0;failedEdges125.clear();stuckTime=0;manualFlight94=false;target=b;arrived52=false;autoWalk=false;routePath=routeTo(b);routeIndex=1;routeDistance=routePath?.distance||0;guidance52.update({active:false});guidanceHint52.hidden=true;$('destination').value=b?.id||'';$('autoWalk').hidden=!b||!routePath;$('autoWalk').textContent='길안내 시작';drawRoute();drawResults();campusMap50.selectDestination(b);return{ok:!b||!!routePath,error:routeError94||(!destination52(b)?'등록된 도착 지점이 없어 안내할 수 없어요.':'연결 가능한 길을 찾지 못했어요. 가까운 길로 이동한 뒤 다시 선택해 주세요.')};}
 $('autoWalk').onclick=()=>{if(verticalTarget125||leisure.seated||!target||arrived52)return;if(autoWalk&&target.point125){cancelManual125();return;}repair125=null;autoWalk=!autoWalk;if(autoWalk){routePath=routeTo(target);routeIndex=1;drawRoute();if(!routePath)autoWalk=false;}$('autoWalk').textContent=autoWalk?'길안내 중지':'길안내 시작';$('world').focus();};
 $('visit').onclick=()=>{if(!target)return;JumpCore.reset(jump);const p=nav.points[nav.anchors[target.id]];if(!p)return;player.position.set(p[0],height(p[0],p[1])+.95,p[1]);clear();autoWalk=false;routePath=null;if(routeMesh){routeMesh.dispose();routeMesh=null;}$('autoWalk').textContent='길안내 시작';};
 $('sprint').onclick=()=>{sprint=!sprint;$('sprint').textContent=sprint?'달리기 켜짐':'달리기';};
 for(const b of landmarks){const o=document.createElement('option');o.value=b.id;o.textContent=displayName(b);$('destination').append(o)}$('destination').onchange=e=>choose(landmarks.find(b=>b.id===e.target.value)||null);
 const explorer=$('explorer');function openSearch94(){clear();drawResults();explorer.hidden=false;$('placeSearch').focus();}$('closeGuide').onclick=()=>{explorer.hidden=true;};explorer.addEventListener('close',clear);
 function normalize(s){return s.toLowerCase().replace(/[\s·()]/g,'').replace(/동$/,'')}
-function drawResults(){const q=normalize($('placeSearch').value);const rows=landmarks.filter(b=>[displayName(b),b.name,b.place.number,...b.place.aliases].some(v=>normalize(v).includes(q))).sort((a,b)=>Number(b.place.number===q)-Number(a.place.number===q)||a.place.number.localeCompare(b.place.number,undefined,{numeric:true}));$('resultCount').textContent=`${rows.length}곳`;$('results').replaceChildren();for(const b of rows){const btn=document.createElement('button');btn.className='result';const num=document.createElement('span');num.className='number';num.textContent='↗';const text=document.createElement('span'),title=document.createElement('strong'),info=document.createElement('small');title.textContent=displayName(b);info.textContent=`${mapPlan50.assignments[b.id]||''}${visited.has(b.id)?' · 방문함':''} · 목적지로 선택`;text.append(title);btn.title=displayName(b);btn.setAttribute('aria-label',displayName(b));btn.append(text);btn.onclick=()=>{choose(b);explorer.hidden=true;$('campusMapDialog').close()};$('results').append(btn)}if(!rows.length){const p=document.createElement('p');p.textContent='등록된 장소가 없어요. 다른 이름이나 번호로 검색해 보세요.';$('results').append(p)}}
+function withShops145(query,buildings){return cafes145?.navigation.search(query,buildings)??buildings;}
+function drawResults(){const q=normalize($('placeSearch').value);const buildings=landmarks.filter(b=>[displayName(b),b.name,b.place.number,...b.place.aliases].some(v=>normalize(v).includes(q))).sort((a,b)=>Number(b.place.number===q)-Number(a.place.number===q)||a.place.number.localeCompare(b.place.number,undefined,{numeric:true}));const rows=withShops145($('placeSearch').value,buildings);$('resultCount').textContent=`${rows.length}곳`;$('results').replaceChildren();for(const b of rows){const btn=document.createElement('button');btn.className='result';const num=document.createElement('span');num.className='number';num.textContent='↗';const text=document.createElement('span'),title=document.createElement('strong'),info=document.createElement('small');title.textContent=displayName(b);info.textContent=`${mapPlan50.assignments[b.id]||''}${visited.has(b.id)?' · 방문함':''} · 목적지로 선택`;text.append(title);btn.title=displayName(b);btn.setAttribute('aria-label',displayName(b));btn.append(text);btn.onclick=()=>{explorer.hidden=true;$('campusMapDialog').close();if(b.shop145)startTravel125(b);else choose(b)};$('results').append(btn)}if(!rows.length){const p=document.createElement('p');p.textContent='등록된 장소가 없어요. 다른 이름이나 번호로 검색해 보세요.';$('results').append(p)}}
 $('placeSearch').oninput=drawResults;$('placeSearch').addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();$('results').querySelector('button')?.focus();}if(e.key==='Enter'){$('results').querySelector('button')?.click();}});
 function edgeDistance(b,x,z){let best=Infinity;for(let i=0;i<b.p.length;i++){const a=b.p[i],c=b.p[(i+1)%b.p.length],dx=c[0]-a[0],dz=c[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));best=Math.min(best,Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz))}return best}
-$('startForm').onsubmit=e=>{e.preventDefault();if(!window.Title105?.readyState)return;const value=PlayerState.nickname($('nickname').value),error=value && PlayerState.validate(value);$('nicknameError').textContent=error;$('nickname').setAttribute('aria-invalid',String(!!error));if(error){$('nickname').focus();return;}profile.nickname=value;$('nickname').value=value;PlayerState.save(profileStorage113,profile);flying=recoverPose126&&entry126.flying;recoverPose126=false;verticalTarget125=null;applyCharacter(profile.character);playing=true;document.body.classList.add('playing');window.CampusMusic127?.enter();engine.resize();window.Title105?.play();multiplayer?.start();Community107.enter(profile.nickname);uiBusy=false;clear();$('world').focus();queueMicrotask(()=>{if(!PhotoReply126.enter())guide124?.first();})};$('reset').onclick=()=>{JumpCore.reset(jump);player.position.copyFrom(spawn);keys={};joy={x:0,y:0};choose(null);$('world').focus()};scene.blockMaterialDirtyMechanism=false;await yield104(true);const rendering=createCampusRendering(B,scene,engine,camera,sun,$('quality'));loading('잔디광장에 빈백을 놓고 있어요.');$('start').disabled=true;
+$('startForm').onsubmit=e=>{e.preventDefault();if(!window.Title105?.readyState)return;const takeTour=window.Title105.takeTour(),value=(takeTour||window.fresh146)?'':PlayerState.nickname($('nickname').value),error=value && PlayerState.validate(value);$('nicknameError').textContent=error;$('nickname').setAttribute('aria-invalid',String(!!error));if(error){$('nickname').focus();return;}profile.nickname=value;$('nickname').value=value;
+ if(window.fresh146)beginFresh154();
+ flying=recoverPose126&&entry126.flying;recoverPose126=false;verticalTarget125=null;applyCharacter(profile.character);playing=true;document.body.classList.add('playing');if(!window.Winter156?.enter)window.CampusMusic127?.enter(takeTour);engine.resize();window.Title105?.play();
+ if(window.Winter156?.enter&&window.fresh146){
+   uiBusy=false;clear();window.fresh146=false;
+   window.Winter156.enter(window.__campus,angle=>{
+     clear();choose(null);autoWalk=false;verticalTarget125=null;flying=false;JumpCore.reset(jump);
+     pitch=.086;yaw=player.rotation.y=angle;followDistance=7.8;smoothFocusY=null;moveYaw125=null;viewMode='walk';
+   });
+   return;
+ }
+ // Carry the chosen postcard light into this visit without writing either preference.
+ const cardSky=window.Title105?.cardSky;
+ window.Winter156?.mount(window.__campus,cardSky?{night:cardSky==='night'}:undefined);
+ Community107.metric?.('mode',takeTour?'tour':window.fresh146?'fresh':'free');Community107.enter(profile.nickname);uiBusy=false;clear();
+ if(takeTour){tour144.begin();return;}
+ if(window.fresh146&&entry126?.kind==='lawn'){
+  const plaza=freshStart151||gateArrival147();
+  if(plaza){
+   player.position.copyFrom(plaza.position);yaw=plaza.yaw;player.rotation.y=yaw;
+   pitch=.035; smoothFocusY=null;viewMode='walk';JumpCore.reset(jump);
+   residency123?.setFocus([player.position],viewDistance98.level,performance.now(),true);
+  }
+ }
+ multiplayer?.start();$('world').focus();queueMicrotask(()=>{if(window.fresh146){
+  window.fresh146=false;
+  const number=window.Title105.takeWalk?.();
+  explorer125.openFresh();
+  // Keep the guide reachable by its pin, without covering Sol on arrival.
+  if(cardSky)explorer125.close();
+  if(number){
+   const building=landmarks.find(b=>b.place?.number===number);
+   if(!building||!destination52(building)){explorer125.notice('도착할 건물을 다시 골라 주세요.');return}
+   explorer125.close();
+   if(startTravel125(building).ok){
+    linkedWalk163=building;
+    Community107.walkLink?.('start');
+   }
+  }
+ }else if(!PhotoReply126.enter())guide124?.first();})};$('reset').onclick=()=>{JumpCore.reset(jump);player.position.copyFrom(spawn);keys={};joy={x:0,y:0};choose(null);$('world').focus()};scene.blockMaterialDirtyMechanism=false;await yield104(true);const rendering=createCampusRendering(B,scene,engine,camera,sun,$('quality'));loading('잔디광장에 빈백을 놓고 있어요.');$('start').disabled=true;
 function placePhotoReply126(s){
  const [x,y,z]=s.player;
  if(x<xmin||x>xmax||z<zmin||z>zmax)return false;
@@ -267,7 +376,7 @@ function placePhotoReply126(s){
  player.position.set(x,y,z);player.rotation.y=s.facing;viewMode='walk';smoothFocusY=y+.8;
  yaw=Math.atan2(s.at[0]-s.eye[0],s.at[2]-s.eye[2]);return true;
 }
-const leisure=await createLeisure97(B,scene,engine,rig,world,nav,{placePhotoReply:placePhotoReply126,afterPhotoReply:()=>guide124?.first(),state:()=>({playing,flying,paused:!!(scene.metadata?.residency123&&!scene.metadata.residency123.ready())||!!mobile?.busy||!!journey125?.busy||!!explorer125?.busy||!!guestbook?.busy||settings.open||$('campusMapDialog').open||uiBusy||shuttle?.busy,riding:!!shuttle?.riding||!!shuttle?.waiting||!!interactions?.active||!!interactions?.nearby,airborne:jump.airborne||flying,character:profile.character}),clearInput:clear,groundSeat:()=>{const wasFlying=flying;verticalTarget125=null;flying=false;if(wasFlying&&target&&!arrived52)choose(target);},stop:()=>{clear();autoWalk=false;JumpCore.reset(jump);$('autoWalk').textContent='길안내 시작';},character:applyCharacter,quality:q=>{retired.quality.value=q;retired.quality.onchange({target:retired.quality});},getQuality:()=>retired.quality.value,claimSeat:id=>multiplayer?.claimSeat(id)??Promise.resolve(true),releaseSeat:()=>multiplayer?.releaseSeat(),title:()=>{explorer125?.close();guide124?.close();guestbook?.close();Community107.leave();multiplayer?.stop();interactions?.end();shuttle?.reset();choose(null);clear();autoWalk=false;JumpCore.reset(jump);playing=false;window.CampusMusic127?.leave();mobileSession126?.clear();flying=false;verticalTarget125=null;player.position.copyFrom(entryPosition125);yaw=entryYaw126;player.rotation.y=entryFacing126;settings.close();document.body.classList.remove('playing');window.Title105?.home();$('nickname').value='';$('nicknameError').textContent='';$('nickname').setAttribute('aria-invalid','false');$('start').focus();},location:()=>mapPlan50.zones.find(z=>z.polygons.some(p=>WalkCore.inside(player.position.x,player.position.z,p)))?.name||'서울대학교 캠퍼스',photoMeshes:()=>[routeMesh,...scene.meshes.filter(m=>m.name.startsWith('guidance52'))].filter(Boolean)});
+const leisure=await createLeisure97(B,scene,engine,rig,world,nav,{placePhotoReply:placePhotoReply126,afterPhotoReply:()=>guide124?.first(),state:()=>({playing,flying,paused:!!(scene.metadata?.residency123&&!scene.metadata.residency123.ready())||!!mobile?.busy||!!journey125?.busy||!!explorer125?.busy||!!guestbook?.busy||settings.open||$('campusMapDialog').open||uiBusy||shuttle?.busy,riding:!!shuttle?.riding||!!shuttle?.waiting||!!interactions?.active||!!interactions?.nearby,airborne:jump.airborne||flying,character:profile.character}),clearInput:clear,groundSeat:()=>{const wasFlying=flying;verticalTarget125=null;flying=false;if(wasFlying&&target&&!arrived52)choose(target);},stop:()=>{clear();autoWalk=false;JumpCore.reset(jump);$('autoWalk').textContent='길안내 시작';},character:applyCharacter,quality:q=>{retired.quality.value=q;retired.quality.onchange({target:retired.quality});},getQuality:()=>retired.quality.value,claimSeat:id=>multiplayer?.claimSeat(id)??Promise.resolve(true),releaseSeat:()=>multiplayer?.releaseSeat(),title:()=>{tour144.reset();explorer125?.close();guide124?.close();guestbook?.close();Community107.leave();multiplayer?.stop();interactions?.end();shuttle?.reset();choose(null);clear();autoWalk=false;JumpCore.reset(jump);playing=false;window.CampusMusic127?.leave();mobileSession126?.clear();flying=false;verticalTarget125=null;player.position.copyFrom(entryPosition125);yaw=entryYaw126;player.rotation.y=entryFacing126;settings.close();document.body.classList.remove('playing');endFresh154();window.Title105?.home();$('nickname').value='';$('nicknameError').textContent='';$('nickname').setAttribute('aria-invalid','false');$('start').focus();},location:()=>mapPlan50.zones.find(z=>z.polygons.some(p=>WalkCore.inside(player.position.x,player.position.z,p)))?.name||'서울대학교 캠퍼스',photoMeshes:()=>[routeMesh,...scene.meshes.filter(m=>m.name.startsWith('guidance52'))].filter(Boolean)});
 loading('순환셔틀과 정류장을 준비하고 있어요.');
 if(entry126){const p=CampusSession126.lawnPose(leisure.bags,nav.outdoor.lawn,world);if(p){entryPosition125.set(p.x,p.y,p.z);entryYaw126=p.yaw;entryFacing126=p.facing;if(entry126.kind==='lawn'){player.position.copyFrom(entryPosition125);yaw=p.yaw;player.rotation.y=p.facing;}}}
 shuttle=await createShuttle100(B,scene,world,nav,data,player,camera,{state:()=>({playing,paused:!!(scene.metadata?.residency123&&!scene.metadata.residency123.ready())||!!mobile?.busy||!!journey125?.busy||!!explorer125?.busy||!!guestbook?.busy||settings.open||explorer.open||$('campusMapDialog').open||uiBusy,seated:leisure.seated,busy:leisure.busy,airborne:jump.airborne||flying}),range:()=>viewDistance98?.level||NUSettings.read('distance'),clear:clear,stop:()=>{clear();autoWalk=false;JumpCore.reset(jump);$('autoWalk').textContent='길안내 시작';},replan:()=>{if(target)choose(target);}});
@@ -282,34 +391,66 @@ let cameraFollow125=true,followHold125=0,moveYaw125=null;try{cameraFollow125=loc
 let look=null;$('world').addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&mobile?.enabled)return;if(!playing||explorer125?.busy||settings.open||explorer.open||$('campusMapDialog').open)return;$('world').focus();look={id:e.pointerId,x:e.clientX,y:e.clientY};$('world').setPointerCapture(e.pointerId)});$('world').addEventListener('pointermove',e=>{if(explorer125?.busy||settings.open||explorer.open||$('campusMapDialog').open||!look||look.id!==e.pointerId)return;moveYaw125=null;followHold125=performance.now()+3000;yaw-=(e.clientX-look.x)*.006;pitch=Math.max(-1.05,Math.min(1.35,pitch+(e.clientY-look.y)*.004));look={id:e.pointerId,x:e.clientX,y:e.clientY}});for(const evt of ['pointerup','pointercancel','lostpointercapture'])$('world').addEventListener(evt,()=>look=null);
 let jid=null;const stick=$('joystick');function jmove(e){if(e.pointerId!==jid)return;const r=stick.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/40,y=(e.clientY-r.top-r.height/2)/40,l=Math.max(1,Math.hypot(x,y));joy={x:x/l,y:-y/l};$('knob').style.transform=`translate(${joy.x*35}px,${-joy.y*35}px)`}stick.onpointerdown=e=>{$('world').focus();jid=e.pointerId;stick.setPointerCapture(jid);jmove(e)};stick.onpointermove=jmove;for(const evt of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(evt,()=>{jid=null;joy={x:0,y:0};$('knob').style.transform=''});
 const mapTouch94=matchMedia('(pointer:coarse)'),mapInstruction94=()=>{$('mapInstructions94').textContent=mapTouch94.matches?'지도를 드래그해 이동하고, 두 손가락으로 확대·축소하세요.':'지도를 드래그해 이동하고, 스크롤로 확대·축소하세요.';};mapInstruction94();mapTouch94.addEventListener('change',mapInstruction94);
-const campusMap50=createCampusMap50({data,nav,plan:mapPlan50,onOpen:clear,onClose:clear,onSearch:openSearch94,displayName,onNavigate:choose});
+const campusMap50=createCampusMap50({data,nav,plan:mapPlan50,onOpen:clear,onClose:clear,onSearch:openSearch94,displayName,onNavigate:startTravel125});
 
 const capsule95=document.createElement('div');capsule95.id='capsule95';capsule95.innerHTML='<span aria-hidden="true">↑</span><div><strong></strong><small></small></div>';$('autoWalk').before(capsule95);
 function updateCapsule95(){let icon='↑',title='길안내 준비',sub='시작 버튼을 눌러 이동하세요.';
- if(arrived52){title='목적지에 도착했어요';sub='주변을 자유롭게 둘러보세요.';}else if(!routePath){title='경로를 찾지 못했어요';sub=routeError94||'가까운 길에서 다시 선택해 주세요.';}else if(flying){const p=routePath.coords[routeIndex];title=p&&p[2]>player.position.y-.85?'안전 높이로 상승':p&&p[2]<player.position.y-1.05?'목적지로 하강':'목적지까지 직선 이동';icon=title.includes('하강')?'↓':'↑';sub=autoWalk?'안전 경로를 따라 이동하고 있어요.':'시작하면 현재 위치에서 경로를 확인해요.';}else{const points=routePath.coords,step=Navigation52.nextStep(points,{x:player.position.x,z:player.position.z,y:player.position.y-.95},autoWalk?routeIndex:1);if(step){let dist=Math.hypot(step.to[0]-player.position.x,step.to[1]-player.position.z);title='경로를 따라 직진';for(let i=step.index;i<points.length-1;i++){const a=points[i-1],b=points[i],c=points[i+1],ang=Math.atan2(Math.sin(Math.atan2(c[0]-b[0],c[1]-b[1])-Math.atan2(b[0]-a[0],b[1]-a[1])),Math.cos(Math.atan2(c[0]-b[0],c[1]-b[1])-Math.atan2(b[0]-a[0],b[1]-a[1])));if(Math.abs(ang)>.5){icon=ang>0?'↱':'↰';title=Math.round(dist)+'m 앞에서 '+(ang>0?'오른쪽':'왼쪽');break;}dist+=Math.hypot(c[0]-b[0],c[1]-b[1]);}}sub=autoWalk?'보행 경로를 따라 이동하고 있어요.':'길안내 시작으로 이동을 시작·재개하세요.';}
+ if(arrived52){title=nearArrival128?'목적지 근처에 도착했어요':'목적지에 도착했어요';sub='주변을 자유롭게 둘러보세요.';}else if(!routePath){title='경로를 찾지 못했어요';sub=routeError94||'가까운 길에서 다시 선택해 주세요.';}else if(flying){const p=routePath.coords[routeIndex];title=p&&p[2]>player.position.y-.85?'안전 높이로 상승':p&&p[2]<player.position.y-1.05?'목적지로 하강':'목적지까지 직선 이동';icon=title.includes('하강')?'↓':'↑';sub=autoWalk?'안전 경로를 따라 이동하고 있어요.':'시작하면 현재 위치에서 경로를 확인해요.';}else{const points=routePath.coords,step=Navigation52.nextStep(points,{x:player.position.x,z:player.position.z,y:player.position.y-.95},autoWalk?routeIndex:1);if(step){let dist=Math.hypot(step.to[0]-player.position.x,step.to[1]-player.position.z);title='경로를 따라 직진';for(let i=step.index;i<points.length-1;i++){const a=points[i-1],b=points[i],c=points[i+1],ang=Math.atan2(Math.sin(Math.atan2(c[0]-b[0],c[1]-b[1])-Math.atan2(b[0]-a[0],b[1]-a[1])),Math.cos(Math.atan2(c[0]-b[0],c[1]-b[1])-Math.atan2(b[0]-a[0],b[1]-a[1])));if(Math.abs(ang)>.5){icon=ang>0?'↱':'↰';title=Math.round(dist)+'m 앞에서 '+(ang>0?'오른쪽':'왼쪽');break;}dist+=Math.hypot(c[0]-b[0],c[1]-b[1]);}}sub=autoWalk?'보행 경로를 따라 이동하고 있어요.':'길안내 시작으로 이동을 시작·재개하세요.';}
  capsule95.querySelector('span').textContent=icon;capsule95.querySelector('strong').textContent=title;capsule95.querySelector('small').textContent=sub;capsule95.dataset.state=arrived52?'arrived':!routePath?'unavailable':autoWalk?'moving':'paused';}
 
-function interact108(){if(flying||leisure.seated){leisure.interact();return;}if(shuttle?.waiting||shuttle?.riding||shuttle?.nearby){if(shuttle.interact())return;}if(guestbook?.interact())return;if(interactions?.interact())return;$('world').dispatchEvent(new CustomEvent('campus-interact',{detail:{action:'interact'}}));}
+let cafes145=null;function interact108(){if(cafes145?.busy)return;if(flying||leisure.seated){leisure.interact();return;}if(shuttle?.waiting||shuttle?.riding||shuttle?.nearby){if(shuttle.interact())return;}if(guestbook?.interact())return;if(interactions?.interact())return;if(cafes145?.interact())return;$('world').dispatchEvent(new CustomEvent('campus-interact',{detail:{action:'interact'}}));}
 function mobileState108(){
  const bus=shuttle.ui.getState(),busMode=bus.mode,usingBus=shuttle.waiting||shuttle.riding||['near','alighted','boarding'].includes(busMode),stop=shuttle.stops.find(s=>s.id===(shuttle.riding?bus.nextStopId:bus.stopId));
  let summary=null,action='';
  if(usingBus){const stopped=busMode==='stopped',requested=busMode==='requested';action=shuttle.riding?(stopped?'여기서 내리기':requested?'하차 예약 취소':'하차 예약'):shuttle.waiting?'대기 취소':busMode==='boarding'?'버스 타기':'셔틀 기다리기';summary={mode:'bus',kicker:shuttle.riding?'순환셔틀 탑승 중':(stop?.name||'정류장')+' · 순환셔틀',title:shuttle.riding?(stopped?'정차 중 · 내릴 수 있어요':requested?'다음 정류장 하차 예약됨':'다음 · '+(stop?.name||'정류장')):bus.busPresent?'순환셔틀이 도착했어요':Number.isFinite(bus.etaSeconds)?Math.ceil(bus.etaSeconds)+'초 후 도착':'도착 시간 확인 중',copy:shuttle.riding?'다음 정류장: '+(stop?.name||'확인 중'):shuttle.waiting?(bus.waitingPaused?'화면을 닫으면 탑승 조건을 다시 확인해요.':'도착하면 자동으로 탑승합니다.'): '버스 대기하기를 선택하면 도착 시 자동 탑승합니다.',primary:action,secondary:'정류장 지도 보기'};}
- else{if(shuttle.nearby)action='버스 대기';else if(guestbook.nearby)action='방명록 열기';else if(interactions.active||interactions.nearby)action=$('interaction103').textContent.replace(/^F\s*/,'').trim();else if(leisure.seated||!$('interact97').hidden)action=leisure.seated?'일어나기':'앉기';if(target)summary={mode:'route',kicker:displayName(target)+' · 길안내',title:capsule95.querySelector('strong').textContent,copy:$('routeDistances94').textContent+' · '+capsule95.querySelector('small').textContent,primary:arrived52?'':routePath?autoWalk?'길안내 중지':'길안내 시작':'',secondary:'안내 종료'};}
- return{playing,guiding:!!guide124?.opened,blocked:!!window.CampusSocial127?.busy||settings.open||!explorer.hidden||$('campusMapDialog').open||leisure.busy||shuttle.busy||guestbook.busy||!!mobile?.busy||!!journey125?.busy||!!explorer125?.busy,character:profile.character,flying,verticalBusy:!!verticalTarget125||leisure.seated||!!interactions.active||shuttle.waiting,zone:$('mapRegion')?.textContent||mapPlan50.zones.find(z=>z.polygons.some(p=>WalkCore.inside(player.position.x,player.position.z,p)))?.name,riding:shuttle.riding,summary,action:flying?(leisure.nearby?'앉기':''):action};
+ else{if(shuttle.nearby)action='버스 대기';else if(guestbook.nearby)action='방명록 열기';else if(interactions.active||interactions.nearby)action=$('interaction103').textContent.replace(/^F\s*/,'').trim();else if(leisure.seated||!$('interact97').hidden)action=leisure.seated?'일어나기':'앉기';else if(cafes145?.action)action=cafes145.action;if(target)summary={mode:'route',kicker:displayName(target)+' · 길안내',title:capsule95.querySelector('strong').textContent,copy:$('routeDistances94').textContent+' · '+capsule95.querySelector('small').textContent,primary:arrived52?'':routePath?autoWalk?'길안내 중지':'길안내 시작':'',secondary:'안내 종료'};}
+ return{playing,guiding:!!guide124?.opened,blocked:!!cafes145?.busy||!!window.CampusSocial127?.busy||settings.open||!explorer.hidden||$('campusMapDialog').open||leisure.busy||shuttle.busy||guestbook.busy||!!mobile?.busy||!!journey125?.busy||!!explorer125?.busy,character:profile.character,flying,verticalBusy:!!verticalTarget125||leisure.seated||!!interactions.active||shuttle.waiting,zone:$('mapRegion')?.textContent||mapPlan50.zones.find(z=>z.polygons.some(p=>WalkCore.inside(player.position.x,player.position.z,p)))?.name,riding:shuttle.riding,summary,action:flying?(leisure.nearby?'앉기':''):action};
 }
 function mobileAction108(){interact108();}
 mobile=createMobile108({state:mobileState108,clear,help:()=>guide124?.open(),helpOpen:()=>guide124?.opened,move:(x,y,fast)=>{if(x||y)cancelManual125();joy={x,y};touchSprint=fast},vertical:(up,down)=>{if(up||down)cancelManual125();if(up&&!touchUp&&!flying&&playing&&!leisure.seated&&!shuttle.riding)JumpCore.start(jump);touchUp=up;touchDown=down},look:(dx,dy)=>{moveYaw125=null;followHold125=performance.now()+3000;yaw-=dx*.006;pitch=Math.max(-1.05,Math.min(1.35,pitch+dy*.004))},settings:openSettings,map:()=>$('mapMode').click(),photo:()=>leisure.capture(),action:mobileAction108,primary:()=>{if(mobileState108().summary?.mode==='bus')mobileAction108();else $('autoWalk').click()},secondary:()=>{if(mobileState108().summary?.mode==='bus')shuttle.ui.openMap();else choose(null)}});
 
- const row125=b=>({id:b.id,name:displayName(b),number:b.place?.number||'',zone:mapPlan50.assignments[b.id]||''});
+ const profileImages152=new Map();
+ const row125=b=>({id:b.id,entrances:nav.exteriorArrivals[b.id],name:displayName(b),number:b.place?.number||'',zone:mapPlan50.assignments[b.id]||''});
  const featured125=key=>{const b=key==='gate'?landmarks.find(b=>b.id==='gate'):key==='lawn'?landmarks.find(b=>b.id==='snubear'):landmarks.find(b=>b.place?.number===(key==='library'?'62':'301'));return b?row125(b):null};
+ async function capturePhoto125(framed){
+  await leisure.capture();
+  if(framed&&leisure.busy){const f=$('photoFrame103');f.value='white';f.dispatchEvent(new Event('change',{bubbles:true}));await leisure.editor.pending}
+ }
  explorer125=createExplorer125(B,engine,{
-  flight:()=>{cancelManual125();toggleFlight125()},state:()=>({playing,flying,transition:verticalTarget125,flightEnabled:canChangeFlight125(true),external:settings.open||$('campusMapDialog').open||leisure.busy||shuttle.busy||guestbook.busy,usingBus:!!shuttle.riding||!!shuttle.waiting,zone:$('mapRegion').textContent.replace(/^현재 구역:\s*/, '').replace(/ 인근$/, ''),approachingStop:target?.kind125==='stop'&&autoWalk,route:target?{id:target.id,name:displayName(target),moving:autoWalk,arrived:arrived52,remaining:routeDistance,error:!routePath&&!arrived52}:null}),
+  flight:()=>{cancelManual125();toggleFlight125()},state:()=>({playing,flying,transition:verticalTarget125,flightEnabled:canChangeFlight125(true),external:settings.open||$('campusMapDialog').open||leisure.busy||shuttle.busy||guestbook.busy,usingBus:!!shuttle.riding||!!shuttle.waiting,zone:$('mapRegion').textContent.replace(/^현재 구역:\s*/, '').replace(/ 인근$/, ''),approachingStop:target?.kind125==='stop'&&autoWalk,route:target?{id:target.id,room151:target.room151,facility:target.facility146,near:!!nearArrival128,name:target.facility146?facilityLabel146(target.facility146):displayName(target)+(nearArrival128?' 근처':entranceFor(target)?' · '+(entranceFor(target).label==='등록 출입 지점'?'건물 입구':entranceFor(target).label):''),moving:autoWalk,arrived:arrived52,remaining:routeDistance,error:!routePath&&!arrived52}:null}),
+  buildingImage152:id=>profileImages152.get(String(id)),
+  wayfinding152:()=>Navigation52.cue152(routePath?.coords,routeIndex,autoWalk,flying,player.position),
   clear,pause:()=>{clear();autoWalk=false;},cancelRoute:()=>choose(null),toggleRoute:()=>$('autoWalk').click(),
-  search:query=>{const q=normalize(query);return landmarks.filter(b=>[displayName(b),b.name,b.place?.number,...b.place?.aliases||[]].some(v=>normalize(String(v||'')).includes(q))).map(row125)},featured:featured125,
-  navigate:id=>{const b=landmarks.find(b=>b.id===id);if(!b)return{ok:false};return startTravel125(b)},
+  search:query=>{const q=normalize(query);const hits=withShops145(query,landmarks.filter(b=>[displayName(b),b.name,b.place?.number,...b.place?.aliases||[]].some(v=>normalize(String(v||'')).includes(q))).map(row125));const results=Student146.search(query,hits,landmarks.map(row125),destination52,player.position,withShops145("편의시설",[]));
+   for(const h of results)if(cafes145?.navigation?.doorstep(h.facility146)){
+    h.entrances=[];
+    if(h.name==='BBQ 프리미엄')h.copy='38동 기둥 사이 야외 테이블 쪽으로 안내해요.';
+    else if(h.name==='관정 후생시설 문구점')h.copy='관정 후생시설 가운데 통로까지 안내해요. 문구점의 현재 위치는 현장에서 확인해 주세요.';
+    else if(['109','111','30-2','137-1','62-1'].includes(h.facility146.number)||h.name==='프레퍼스')h.copy=h.name+' 앞까지 안내해요.';
+   }
+   return results},featured:featured125,
+  gateDistance:id=>{const a=nav.points[nav.anchors.gate],b=nav.points[nav.studentEntrance151?.id===id?nav.studentEntrance151.node:nav.exteriorArrivals[id]?.[0]?.node??nav.anchors[id]];return a&&b?Math.hypot(b[0]-a[0],b[1]-a[1]):null},
+  indoor:id=>{const p=destination52(target);if(arrived52&&target?.facility146?.shop===id&&p&&Math.hypot(p[0]-player.position.x,p[1]-player.position.z)<3)return cafes145?.openIndoor(id)},
+  navigate:(id,node,facility146,room151)=>{
+   const source=cafes145?.navigation.find(id)??landmarks.find(b=>b.id===id);
+   if(!source)return{ok:false};
+   const b=room151?{...source,room151}:source;
+   const entrance=!facility146&&nav.studentEntrance151?.id===id?nav.studentEntrance151:nav.exteriorArrivals[id]?.find(e=>e.node===node);return startTravel125(facility146?{...b,facility146,door146:cafes145?.navigation?.doorstep(facility146),entrance131:entrance}:entrance?{...b,entrance131:entrance}:b)},
   map:()=>$('mapMode').click(),settings:openSettings,
-  photo:async framed=>{await leisure.capture();if(framed&&leisure.busy){const f=$('photoFrame103');f.value='white';f.dispatchEvent(new Event('change',{bubbles:true}));await leisure.editor.pending}},
-  style:()=>CharacterStyle125.load(profileStorage113,profile.character),applyStyle:style=>{if(!applyCharacter(style.kind))return false;CharacterStyle125.save(profileStorage113,style);appliedStyle125=style;rig.setStyle(style);return true},
+  photo:capturePhoto125,
+  gateBanner:scene.metadata.gateBanner153,
+  canGatePortrait:()=>!!nearGate151(),
+  gatePortrait:()=>{
+   const shot=nearGate151();
+   if(!shot){explorer125.notice('정문 앞 광장에서 다시 찍어 주세요.');return}
+   choose(null);clear();portrait147={...shot,keepsake:true};
+  },
+  freshVisit:()=>!!freshVisit154,style:styleFor154,applyStyle:style=>{
+   const next=CharacterStyle125.normalize(style);
+   if(freshVisit154){if(next.kind!=='sol')freshVisit154.style=next;}
+   else CharacterStyle125.save(profileStorage113,next);
+   return applyCharacter(next.kind);
+  },
   follow:()=>cameraFollow125,setFollow:value=>{cameraFollow125=value;try{localStorage.setItem('3nu.cameraFollow125',String(value))}catch{}}
  });guide124=explorer125.guide;
  const locationButton125=document.querySelector('#nu-next .location');
@@ -338,11 +479,14 @@ const journeyHooks125={
  state:()=>({playing,paused:!!explorer125.busy||settings.open||leisure.busy||guestbook.busy||shuttle.busy||$('campusMapDialog').open,
    route:target?{moving:autoWalk,arrived:arrived52}:null,flying,seated:leisure.seated||!!interactions.active,moving:autoWalk,arrived:arrived52,targetId:target?.id}),
  navigatePoint:(point,label)=>journeyPoint125(point,label),
- navigatePath:(coords,label)=>journeyPoint125(coords?.at(-1),label,coords),
+ navigatePath:(coords,label,id)=>{
+  const b=nav.exteriorArrivals[id]&&landmarks.find(row=>row.id===id);
+  return b?startTravel125({...b,waypoints125:coords}):journeyPoint125(coords?.at(-1),label,coords);
+ },
  navigateBuilding:id=>{const b=landmarks.find(b=>String(b.id)===String(id));return b?startTravel125(b):{ok:false,error:'등록된 목적지가 없어요.'};},
  closePanels:()=>explorer125.close(),stop:()=>choose(null),notice:text=>explorer125.notice(text)
 };
-await import('./campus-journey125.js?v=guide-audio-r6');
+await import('./campus-journey125.js?v=145r2');
 journey125=window.CampusJourney125.create({B,scene,world,nav,data,player,shuttle,hooks:journeyHooks125});
 scene.onDisposeObservable.addOnce(()=>journey125.dispose());
 // Nearby conversation uses the same session, actors and keyboard ownership as the world.
@@ -381,9 +525,12 @@ scene.onDisposeObservable.addOnce(()=>{window.removeEventListener('keydown',chat
 const worldPicking125=createWorldPicking({B,scene,player,world,nav,shuttle,leisure,flying:()=>flying,
  enabled:()=>canChangeFlight125()&&!verticalTarget125&&!jump.airborne&&!document.querySelector('dialog[open]'),
  start:startTravel125,notice:m=>explorer125.notice(m)});
-fetch('data/building-profiles95.json').then(r=>r.json()).then(profiles=>BuildingInfo95.create({profiles,scene,canvas:$('world'),buildings:landmarks,onBoardTap:id=>shuttle.riding&&journey125?.handleBuildingTap(id),worldPicking:worldPicking125,onNavigate:startTravel125,onOpen:clear}));
+fetch('data/building-profiles95.json?v=145r2').then(r=>r.json()).then(profiles=>{
+ for(const b of profiles.items)if(b.image)profileImages152.set(String(b.id),b.image);
+ return BuildingInfo95.create({profiles,scene,canvas:$('world'),buildings:landmarks,onBoardTap:id=>shuttle.riding&&journey125?.handleBuildingTap(id),worldPicking:worldPicking125,onNavigate:startTravel125,onFacilities:n=>explorer125.openBuilding(n),onOpen:clear});
+});
 
-let last=0;function hud(now){if(now-last<150)return;last=now;const px=player.position.x,pz=player.position.z;campusMap50.update({x:px,z:pz,yaw,route:routePath?.coords||null,target:routePath||arrived52?destination52(target):null,targetId:target?.id||null});const near=data.buildings.reduce((a,b)=>edgeDistance(b,px,pz)<edgeDistance(a,px,pz)?b:a);const gap=edgeDistance(near,px,pz);if(near.place&&gap<20)visited.add(near.id);$('route').hidden=!target;if(target){const dest=destination52(target),dist=dest?Math.hypot(dest[0]-px,dest[1]-pz):Infinity;$('autoWalk').hidden=arrived52||!routePath;$('route').dataset.destinationId=target.id;$('route').dataset.anchor=JSON.stringify(dest);const name=displayName(target),last=name.replace(/[^가-힣0-9a-zA-Z]+$/g,'').slice(-1),tail=(last.charCodeAt(0)-0xac00)%28,suffix=/[가-힣]/.test(last)&&tail!==0&&tail!==8?'으로':'로';$('routeName94').textContent=name;$('routeSuffix94').textContent=suffix+' 길안내 중';$('routeLabel').title=name+suffix+' 길안내 중';$('routeLabel').setAttribute('aria-label',name+suffix+' 길안내 중');if(routePath){const index=flying?routeIndex:(Navigation52.nextStep(routePath.coords,{x:px,z:pz,y:player.position.y-.95},autoWalk?routeIndex:1)?.index||routeIndex);routeDistance=FlightNavigation94.remaining(routePath.coords,index,[px,pz,player.position.y-.95]);}$('routeDistances94').textContent=(flying?'비행':'보행')+' 경로 '+(routePath?Math.round(routeDistance):arrived52?0:'—')+'m, 직선 거리 '+Math.round(dist)+'m';$('routeNote').textContent=arrived52?'도착했어요.':routeError94||(!routePath?'연결 가능한 길을 찾지 못했어요. 가까운 길로 이동해 주세요.':'');updateCapsule95();$('autoWalk').textContent=autoWalk?'길안내 중지':'길안내 시작';}$('stats').textContent=`${(Number.isFinite(engine.getFps())?Math.round(engine.getFps()):0)} FPS · ${Math.round(travel)}m 산책`;}
+let last=0;function hud(now){if(now-last<150)return;last=now;const px=player.position.x,pz=player.position.z;campusMap50.update({x:px,z:pz,yaw,route:routePath?.coords||null,target:routePath||arrived52?(nearArrival128||routePath?.landing||destination52(target)):null,targetId:target?.id||null});const near=data.buildings.reduce((a,b)=>edgeDistance(b,px,pz)<edgeDistance(a,px,pz)?b:a);const gap=edgeDistance(near,px,pz);if(near.place&&gap<20)visited.add(near.id);$('route').hidden=!target;if(target){const dest=nearArrival128||routePath?.landing||destination52(target),dist=dest?Math.hypot(dest[0]-px,dest[1]-pz):Infinity;$('autoWalk').hidden=arrived52||!routePath;$('route').dataset.destinationId=target.id;$('route').dataset.anchor=JSON.stringify(dest);const name=displayName(target),last=name.replace(/[^가-힣0-9a-zA-Z]+$/g,'').slice(-1),tail=(last.charCodeAt(0)-0xac00)%28,suffix=/[가-힣]/.test(last)&&tail!==0&&tail!==8?'으로':'로';$('routeName94').textContent=name;$('routeSuffix94').textContent=suffix+' 길안내 중';$('routeLabel').title=name+suffix+' 길안내 중';$('routeLabel').setAttribute('aria-label',name+suffix+' 길안내 중');if(routePath){const index=flying?routeIndex:(Navigation52.nextStep(routePath.coords,{x:px,z:pz,y:player.position.y-.95},autoWalk?routeIndex:1)?.index||routeIndex);routeDistance=FlightNavigation94.remaining(routePath.coords,index,[px,pz,player.position.y-.95])+(routePath.walkDistance||0);}$('routeDistances94').textContent=(flying?'비행':'보행')+' 경로 '+(routePath?Math.round(routeDistance):arrived52?0:'—')+'m, 직선 거리 '+Math.round(dist)+'m';$('routeNote').textContent=arrived52?'도착했어요.':routeError94||(!routePath?'연결 가능한 길을 찾지 못했어요. 가까운 길로 이동해 주세요.':'');updateCapsule95();$('autoWalk').textContent=autoWalk?'길안내 중지':'길안내 시작';}$('stats').textContent=`${(Number.isFinite(engine.getFps())?Math.round(engine.getFps()):0)} FPS · ${Math.round(travel)}m 산책`;}
 $('clearRoute').onclick=()=>choose(null);
 let routeTimer=0,stuckTime=0;
 
@@ -414,30 +561,184 @@ if(['qa90','qa89','qa88','qa87','qa86','qa85','qa84','qa83','qa82','qa81','qa80'
  qa25Tick=()=>{if(running&&!autoWalk){log.push({...current,passed:routeIndex>=routePath.coords.length,at:[player.position.x,player.position.y-.95,player.position.z]});running=false;if(queue.length)start(...queue.shift());}status.textContent=JSON.stringify({current,running,remaining:queue.length,position:[player.position.x,player.position.y-.95,player.position.z].map(x=>+x.toFixed(2)),results:log,waterfall83:qaVersion==='83'?scene.metadata.waterfall83:undefined,jaha82:qaVersion==='82'?scene.metadata.jaha82:undefined,tennis81:qaVersion==='81'?scene.metadata.tennis81:undefined,arts78:qaVersion==='78'?{...scene.metadata.arts78,nonFinite:scene.meshes.filter(m=>m.metadata?.exterior78&&m.getVerticesData('position')?.some(x=>!Number.isFinite(x))).map(m=>m.name),anchor:nav.arts78.anchor}:undefined,facades:['53','54','56','57','58','59','60','61','62','63','64','66','67','68','69','70','71'].includes(qaVersion)?{meshes:scene.meshes.filter(m=>m.metadata?.['exterior'+qaVersion]).length,materials:Object.keys(scene['_facades'+qaVersion+'Materials']||{}).length,nonFinite:scene.meshes.filter(m=>m.metadata?.['exterior'+qaVersion]&&m.getVerticesData('position')?.some(x=>!Number.isFinite(x))).map(m=>m.name)}:undefined,geometryRevision:nav.library17.revision37,pondRevision:nav.landmark44?.revision,pungsanRevision:nav.pungsan48?.revision,finishRevision:nav.humanities45?.revision||nav.landmark44?.revision||nav.finish43?.revision||nav.civic42?.revision||nav.finish41?.revision||nav.engineering40?.revision||nav.library17.revision39||nav.library17.revision38,levels:nav.library17.audit37?.levels,render:rendering.metrics()});};
 }
 
+// Frame only the three seated activities. Keep the walker's heading and saved
+// distance intact. A drag takes over the visible angle for the rest of the sit.
+function seatFrame163(){
+ let current=null,progress=0,turn=0,held=0,startZoom=0,manual=false;
+ const frame={mix:0,turn:0,lift:0,take:0,range:0};
+ return function(seat,dt,yaw,zoom,hold,drag,reduced){
+  frame.take=0;
+  if(!seat&&!current)return frame;
+  if(reduced){current=null;progress=frame.mix=frame.turn=frame.lift=0;return frame;}
+  if(seat&&current!==seat){
+   current=seat;startZoom=zoom;manual=drag;held=hold;
+   const toBack=yaw-seat.angle,side=Math.atan2(Math.sin(toBack),Math.cos(toBack));
+   // Approach the nearer side of the seat. A front or three-quarter view stays put.
+   turn=(side<0?-1:1)*Math.min(2.18,Math.max(0,2.4-Math.abs(side)));
+   frame.lift=seat.action==='picnic'?.88:.72;
+  }
+  if(drag||hold!==held)manual=true;
+  // Let the wheel step closer or farther from the framed distance, even if
+  // the walking camera was on a very wide setting when the seat was taken.
+  frame.range=Math.max(4.1,Math.min(zoom,5.65*Math.pow(1.28,(zoom-startZoom)*9/59)));
+  const step=Math.min(.08,Math.max(0,dt));
+  progress=Math.min(1,Math.max(0,progress+(seat?step/1.28:-step/1.04)));
+  frame.mix=progress*progress*(3-2*progress);
+  if(manual){frame.take=frame.turn;frame.turn=0;}
+  else frame.turn=turn*frame.mix;
+  if(!seat&&!progress)current=null;
+  return frame;
+ };
+}
+const frameSeat163=seatFrame163(),quietSeat163=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+let shopZoom145=0,shopTilt145=0;
+const libraryCamera145=CafeLibrary145.createCamera(nav.library17);
 let nameTick=0, smoothFocusY=null;
 let worldRect125=$('world').getBoundingClientRect(),nameRects125=[];const rect125=()=>{worldRect125=$('world').getBoundingClientRect();};window.addEventListener('resize',rect125);window.visualViewport?.addEventListener('resize',rect125);
 function updatePlayerName(){const label=$('playerName');label.hidden=true;if(!playing||settings.open||explorer.open||$('campusMapDialog').open||!profile.nickname||reviewView)return;if(performance.now()-nameTick>120){nameTick=performance.now();nameRects125=['mapbox','motionControls','flightControls','route'].map(id=>$(id)).filter(el=>el&&!el.hidden&&el.getClientRects().length&&getComputedStyle(el).display!=='none').map(el=>el.getBoundingClientRect());const anchor=player.position.add(V(0,1.23,0)),delta=anchor.subtract(camera.position),distance=delta.length(),ray=new B.Ray(camera.position,delta.normalize(),distance);const hit=rayQuery120.pick(ray,m=>m.isEnabled()&&m.isVisible&&(m.name.startsWith('building-')||m.name.startsWith('roof-')||m.name.startsWith('terrain-')||m.name.startsWith('gate-')||m.metadata?.solid15));label.dataset.occluded=String(!!(hit?.hit&&hit.distance<ray.length-.2));}if(label.dataset.occluded==='true')return;const point=B.Vector3.Project(player.position.add(V(0,1.23,0)),B.Matrix.Identity(),scene.getTransformMatrix(),camera.viewport.toGlobal(engine.getRenderWidth(),engine.getRenderHeight())),r=worldRect125,x=point.x/engine.getRenderWidth()*r.width,y=point.y/engine.getRenderHeight()*r.height;if(point.z<0||point.z>1||x<30||y<30||x>r.width-30||y>r.height-30)return;if(nameRects125.some(q=>x+80>q.left&&x-80<q.right&&y>q.top&&y-30<q.bottom))return;label.textContent=profile.nickname;label.style.left=x+'px';label.style.top=y+'px';label.hidden=false;}
-scene.onAfterRenderObservable.addOnce(()=>mark93('first-frame'));const ready105=scene.onAfterRenderObservable.add(()=>{if(scene.isReady()){scene.onAfterRenderObservable.remove(ready105);mark93('scene-ready');window.Title105?.ready();}});
-const viewDistance98=createViewDistance99(B,scene,player,data,{nav,world});
+scene.onAfterRenderObservable.addOnce(()=>mark93('first-frame'));
+const ready105=scene.onAfterRenderObservable.add(()=>{
+ if(!scene.isReady())return;
+ scene.onAfterRenderObservable.remove(ready105);
+ mark93('scene-ready');window.Title105?.ready();syncFramePolicy161();
+});
+const details144=window.TourLandmarks144?.create(B,scene,world,data);window.TourHeritage144?.create(B,scene,world,data);window.TourArchitecture144?.create(B,scene,world,data);window.CampusDetails144?.create(B,scene,world,data);window.TourGardens144?.create(B,scene,world,data,nav);window.CoreDetails144?.create(B,scene,world,data,nav);window.RouteDetails144?.create(B,scene,world,data,nav);const viewDistance98=createViewDistance99(B,scene,player,data,{nav,world});
 window.addEventListener('campus-settings-reset',()=>{for(const [id,value] of [['speed',NUSettings.defaults.speed],['zoom',NUSettings.defaults.cameraStep],['distance98',NUSettings.defaults.distance]]){const el=$(id);el.value=value;el.dispatchEvent(new Event('input'));}});
 const residency123=scene.metadata?.residency123;const rayQuery120=createCampusRayQuery120(B,scene);bootMemory117.release();mark93('distance-ready');loading('첫 장면을 그리고 있어요.');
 if(matchMedia('(pointer:coarse)').matches)mobileSession126=CampusSession126.attach({engine,scene,residency:residency123,state:()=>{
- if(!playing||jump.airborne||verticalTarget125||leisure.seated||shuttle.riding||interactions.active||(residency123&&!residency123.ready())||!entry126)return null;
+ if(!playing||tour144.active||jump.airborne||verticalTarget125||leisure.seated||shuttle.riding||interactions.active||(residency123&&!residency123.ready())||!entry126)return null;
  const {x,y,z}=player.position;return{x,y,z,yaw,pitch,facing:player.rotation.y,flying};
-},restorePage:()=>{if(playing)multiplayer.start();}});
-engine.runRenderLoop(()=>{if(document.hidden)return;if(!playing&&!reviewView&&window.Title105?.readyState)return;const rawDt=engine.getDeltaTime()/1000,dt=rawDt>.5?0:rawDt,x=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x,z=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)+joy.y;
+},restorePage:()=>{if(playing&&!tour144.active)multiplayer.start();}});
+// Keep the real player on dry paving in front of the same gate as the tour.
+function gateArrival147(){
+ const [gx,gz]=nav.gate.center,a=nav.gate.plaza12.angle,s=Math.sin(a),c=Math.cos(a);
+ for(const d of [23,21,25]){
+  const x=gx+s*d,z=gz-c*d,y=world.floorAt(x,z,world.height(x,z));
+  if(Number.isFinite(y)&&!world.blocked(x,z,.42,y)&&world.ceilingAt(x,z,y)-y>1.85)
+   return {position:V(x,y+.95,z),yaw:-a,depth:d,aim:V(gx,y+7.6,gz)};
+ }
+ return null;
+}
+// A photo angle may be requested from the plaza or the original gate route.
+function nearGate151(){
+ if(!playing||flying||jump.airborne||leisure.busy||leisure.seated||shuttle.riding||shuttle.waiting||interactions.active||tour144.active||verticalTarget125)return null;
+ const [gx,gz]=nav.gate.center,{x,y,z}=player.position;
+ const dx=x-gx,dz=z-gz;
+ if(dx*dx+dz*dz>28*28)return null;
+ const a=nav.gate.plaza12.angle,s=Math.sin(a),c=Math.cos(a);
+ const across=dx*c+dz*s,front=dx*s-dz*c;
+ // The pedestrian forecourt connects the route anchor and the portrait mark.
+ if(Math.hypot(dx,dz)>=9&&(front<0||front>27||Math.abs(across)>10||!WalkCore.inside(x,z,nav.gate.plazaOutline)))return null;
+ const shot=gateArrival147();
+ return shot&&Math.abs(y-shot.position.y)<=1?shot:null;
+}
+// A soft contact shadow only in the shutter frame. No physics or picking.
+let portrait147=null,contact151;
+function portraitReady151(shot){
+ if(!contact151){
+  const tex=new B.DynamicTexture('portrait contact',{width:96,height:96},scene,false);
+  const ctx=tex.getContext(),gradient=ctx.createRadialGradient(48,48,2,48,48,47);
+  gradient.addColorStop(0,'rgba(22,31,44,.42)');gradient.addColorStop(.5,'rgba(22,31,44,.22)');gradient.addColorStop(1,'rgba(22,31,44,0)');
+  ctx.fillStyle=gradient;ctx.fillRect(0,0,96,96);tex.hasAlpha=true;tex.update();
+  const material=new B.StandardMaterial('portrait contact',scene);
+  material.disableLighting=true;material.emissiveColor=B.Color3.White();
+  material.diffuseTexture=tex;material.useAlphaFromDiffuseTexture=true;
+  material.disableDepthWrite=true;material.zOffset=-1;
+  contact151=B.MeshBuilder.CreateGround('portrait contact',{width:1.45,height:1.08},scene);
+  contact151.material=material;contact151.isPickable=false;
+  // Submit one hidden warm-up frame before the very first shutter.
+  contact151.position.copyFrom(player.position);contact151.position.y-=.93;
+  material.disableColorWrite=true;
+  scene.onAfterRenderObservable.addOnce(()=>{contact151.setEnabled(false);material.disableColorWrite=false});
+  return false;
+ }
+ // Some mobile drivers compile transparent materials asynchronously.
+ // A slow driver must never prevent taking the photo.
+ shot.requestedAt??=performance.now();
+ return contact151.material.isReadyForSubMesh(contact151,contact151.subMeshes[0],false)||performance.now()-shot.requestedAt>350;
+}
+function portraitPose151(shot){
+ const from=player.position.clone(),facing=player.rotation.y;
+ contact151.position.copyFrom(shot.position);contact151.position.y-=.93;
+ contact151.setEnabled(true);
+ player.position.copyFrom(shot.position);player.rotation.y=shot.yaw+Math.PI;
+ rig.visibility(1);rig.actionPose('portrait151',.54);
+ return ()=>{contact151.setEnabled(false);player.position.copyFrom(from);player.rotation.y=facing};
+}
+const tour144=CampusTour144.create({B,scene,camera,world,engine,player,rig,shuttle,sky,residency:residency123,view:viewDistance98,
+  notice:message=>explorer125.notice(message),
+  canResume:()=>playing&&!leisure.busy&&!leisure.seated&&!interactions.active&&!shuttle.busy&&!shuttle.riding&&!explorer125.busy&&!guestbook.busy&&!mobile.busy&&!window.CampusSocial127?.busy&&!document.querySelector('dialog[open]')&&!guide124.opened,
+  board(){
+   syncFramePolicy161();
+   portrait147=null;multiplayer.stop();shuttle.reset();clear();choose(null);autoWalk=false;JumpCore.reset(jump);
+   flying=false;verticalTarget125=null;moveYaw125=null;viewMode='walk';smoothFocusY=null;uiBusy=false;
+  },
+  walk(point,facing,first,action){
+   syncFramePolicy161();
+   // S01 is the mid-tour bus stop. Its boarding panel obscures the college list.
+   const plaza=action==='alight'?null:gateArrival147();
+   portrait147=action==='finishPhoto'?plaza:null;
+   clear();player.position.copyFrom(plaza?.position??point??entryPosition125);
+   yaw=plaza?.yaw??facing??entryYaw126;player.rotation.y=portrait147?yaw+Math.PI:yaw;pitch=plaza?0:.40;
+   smoothFocusY=null;moveYaw125=null;uiBusy=false;viewMode='walk';rig.visibility(1);
+   residency123?.setFocus([player.position],viewDistance98.level,performance.now(),true);
+   if(action==='finishCollege'){beginFresh154();syncCharacter();}
+   multiplayer.start();$('world').focus({preventScroll:true});
+   if(action==='finishCollege'){
+    explorer125.update(performance.now(),true);
+    explorer125.openFresh('college');
+    const firstChoice=document.querySelector('#nu-next .major146:not([hidden]) button');
+    firstChoice?.focus({preventScroll:true});
+    firstChoice?.scrollIntoView({block:'center'});
+   }
+   else if(action==='finishPhoto'&&!portrait147)explorer125.notice('정문 촬영 자리가 막혀 정류장에서 내렸어요.');
+   else if(action==='alight'&&first)guide124.first();
+  },
+  home(){
+   syncFramePolicy161();
+   Community107.leave();playing=false;player.position.copyFrom(entryPosition125);
+   yaw=entryYaw126;player.rotation.y=entryFacing126;document.body.classList.remove('playing');endFresh154();window.Title105.home();$('tourStart144').focus();
+  }
+ });
+ await appearance158;
+ // Babylon treats a window blur as background even if the page is still visible.
+ // Boot needs rendered frames to finish, and the tour follows its audio clock.
+ // Keep free exploration's focus policy and always suspend hidden pages.
+ function syncFramePolicy161(){
+  engine.renderEvenInBackground=!document.hidden&&(!window.Title105?.readyState||tour144.active);
+ }
+ syncFramePolicy161();
+ document.addEventListener('visibilitychange',syncFramePolicy161);
+ scene.onDisposeObservable.addOnce(()=>document.removeEventListener('visibilitychange',syncFramePolicy161));
+ let restorePortrait153=null;
+ engine.runRenderLoop(()=>{if(document.hidden)return;
+ if(restorePortrait153){
+  const [w,h,W,H]=restorePortrait153;restorePortrait153=null;
+  if(engine.getRenderWidth()===W&&engine.getRenderHeight()===H)engine.setSize(w,h);
+ }
+ if(playing&&window.Winter156?.preview?.showing){window.Winter156.preview.frame();return;}
+ if(tour144.active){rendering.cadence(tour144.holding,true);if(tour144.tick(performance.now())){scene.render();rendering.sample()}return;}
+ if(!playing&&!reviewView&&window.Title105?.readyState)return;const rawDt=engine.getDeltaTime()/1000,dt=rawDt>.5?0:rawDt,x=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x,z=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)+joy.y;
 rendering.cadence(settings.open||$('campusMapDialog').open||!!explorer125?.busy,Boolean(look||x||z||lift||touchUp||touchDown||keys.Space||keys.KeyE||keys.KeyQ||keys.KeyC||autoWalk||verticalTarget125||jump.airborne||shuttle.riding));
-guestbook.update(performance.now());shuttle.update(performance.now());interactions.update(performance.now(),!!(x||z));life.update(performance.now(),dt);social127?.update(performance.now());const paused=!!window.CampusSocial127?.busy||!!(residency123&&!residency123.ready())||!!mobile?.busy||!!journey125?.busy||!!explorer125?.busy||guestbook.busy||!!interactions.active||shuttle.riding||shuttle.busy||leisure.seated||leisure.busy||!playing||settings.open||explorer.open||$('campusMapDialog').open||uiBusy||['INPUT','SELECT'].includes(document.activeElement?.tagName);
+guestbook.update(performance.now());shuttle.update(performance.now());interactions.update(performance.now(),!!(x||z));life.update(performance.now(),dt);social127?.update(performance.now());if(playing) cafes145?.tick(performance.now());const paused=!!cafes145?.busy||!!window.CampusSocial127?.busy||!!(residency123&&!residency123.ready())||!!mobile?.busy||!!journey125?.busy||!!explorer125?.busy||guestbook.busy||!!interactions.active||shuttle.riding||shuttle.busy||leisure.seated||leisure.busy||!playing||settings.open||explorer.open||$('campusMapDialog').open||uiBusy||['INPUT','SELECT'].includes(document.activeElement?.tagName);
 if(!(x||z))moveYaw125=null;else if(moveYaw125===null)moveYaw125=yaw;const motionYaw125=cameraFollow125?(moveYaw125??yaw):yaw;
 function step(dx,dz){const oldY=player.position.y,next=world.move({x:player.position.x,z:player.position.z,y:oldY,airborne:jump.airborne},dx,dz);player.position.set(next.x,jump.airborne?oldY:next.y,next.z);travel+=next.distance;if(dx||dz)player.rotation.y=Math.atan2(dx,dz);return next.distance;}
 if(!paused){if(autoWalk&&repair125){advanceRepair125();}else if(verticalTarget125){
- const transition=verticalTarget125,delta=transition.y-player.position.y;
- const advance=Math.min(Math.abs(delta),(transition.landing?6:4)*Math.min(.1,dt));
- player.position.y+=Math.sign(delta)*advance;
- if(advance>=Math.abs(delta)){flying=!transition.landing;verticalTarget125=null;if(target&&!arrived52)choose(target);}
+ const transition=verticalTarget125;
+ player.position.y=JumpCore.verticalStep(transition,dt);
+ if(transition.elapsed>=transition.duration){flying=!transition.landing;verticalTarget125=null;if(target&&!arrived52)choose(target);}
  }else if(flying){const up=lift+(keys.Space||keys.KeyE||touchUp?1:0)-(keys.KeyQ||keys.KeyC||touchDown?1:0);if(x||z||up){autoWalk=false;manualFlight94=true;}else if(manualFlight94){manualFlight94=false;routeTimer=2.01;}if(autoWalk&&routePath?.mode==='flight'){
  let budget=12*speedMultiplier*(sprint?1.75:1)*Math.min(dt,.1),guard=0;
- while(budget>1e-6&&routeIndex<routePath.coords.length&&guard++<5){const q=routePath.coords[routeIndex],dx=q[0]-player.position.x,dz=q[1]-player.position.z,dy=q[2]+.95-player.position.y,len=Math.hypot(dx,dy,dz);if(len<.01){player.position.set(q[0],q[2]+.95,q[1]);routeIndex++;continue;}const amount=Math.min(budget,len),t=amount/len;if(target?.kind125==='level'){
+ while(budget>1e-6&&routeIndex<routePath.coords.length&&guard++<5){const q=routePath.coords[routeIndex],dx=q[0]-player.position.x,dz=q[1]-player.position.z,dy=q[2]+.95-player.position.y,len=Math.hypot(dx,dy,dz);
+  if(target&&!target.point125&&dy<-.01&&routeIndex===routePath.coords.length-1&&!routePath.descentChecked){
+   if(!flightPlanner94.openColumn(q,player.position.y-.95)){
+    const alternate=target.shop145||target.door146?routeTo(target):flightPlanner94.plan([player.position.x,player.position.z,player.position.y-.95],destination52(target),nav.anchors[target.id]);
+    if(!alternate?.ok||FlightNavigation94.distance(q,alternate.coords.at(-1))<.15){failRoute125('주변 건물을 확인했지만 안전하게 내려갈 곳을 찾지 못했어요.');break;}
+    routePath=alternate;routeIndex=1;drawRoute();break;
+   }
+   routePath={...routePath,descentChecked:true};
+  }
+  if(len<.01){player.position.set(q[0],q[2]+.95,q[1]);routeIndex++;continue;}const amount=Math.min(budget,len),t=amount/len;if(target?.kind125==='level'){
   const checked=routePath.checkedUntil125??Infinity;
   if(len-amount<checked-.001){
    const span=Math.min(len,Math.max(amount,3)),part=span/len;
@@ -445,24 +746,123 @@ if(!paused){if(autoWalk&&repair125){advanceRepair125();}else if(verticalTarget12
    routePath.checkedUntil125=len-span;
   }
  }player.position.addInPlace(V(dx*t,dy*t,dz*t));travel+=amount;budget-=amount;if(Math.hypot(dx,dz)>.01){player.rotation.y=Math.atan2(dx,dz);}if(amount>=len-.001)routeIndex++;}
- if(routePath&&routeIndex>=routePath.coords.length)autoWalk=false;
+ if(routePath&&routeIndex>=routePath.coords.length){
+  if(routePath.landing){
+   const {landing,walk}=routePath;flying=false;JumpCore.reset(jump);
+   if(walk){routePath={coords:walk,distance:FlightNavigation94.remaining(walk,1,landing)};routeIndex=1;drawRoute();}
+   else{nearArrival128=landing;autoWalk=false;}
+  }else{
+   autoWalk=false;
+   if(target&&!target.point125){flying=false;JumpCore.reset(jump);}
+  }
+ }
  }else{const v=WalkCore.velocity(x,z,motionYaw125,speedMultiplier,sprint||touchSprint||keys.ShiftLeft),norm=Math.max(1,Math.hypot(x,z,up)),horizontal=Math.max(1,Math.hypot(x,z))/norm,delta=V(v.dx*horizontal*dt,up/norm*v.speed*dt,v.dz*horizontal*dt);const next=FlightCore.move(player.position,delta,nav.bounds,(x,z)=>world.floorAt(x,z,player.position.y-.95),(a,b)=>{const from=V(a.x,a.y,a.z),d=V(b.x-a.x,b.y-a.y,b.z-a.z),length=d.length();if(length<1e-8)return false;const ray=new B.Ray(from,d.normalize(),length+.65);return rayQuery120.pick(ray,m=>m.name.startsWith('building-')||m.name.startsWith('roof-')||m.name.startsWith('gate-')||m.metadata?.solid15||m.metadata?.facilityId==='snubear')?.hit;});player.position.set(next.x,next.y,next.z);travel+=next.distance;if(x||z)player.rotation.y=Math.atan2(v.dx,v.dz);}}else if(x||z){autoWalk=false;$('autoWalk').textContent='길안내 시작';const v=WalkCore.velocity(x,z,motionYaw125,speedMultiplier,sprint||touchSprint||keys.ShiftLeft||keys.ShiftRight);step(v.dx*dt,v.dz*dt);}else if(autoWalk&&routePath){let budget=12*speedMultiplier*(sprint?1.75:1)*dt;let guard=0;while(budget>1e-6&&routeIndex<routePath.coords.length&&guard++<100){const next=routePath.coords[routeIndex],dx=next[0]-player.position.x,dz=next[1]-player.position.z,len=Math.hypot(dx,dz);if(len<.05){routeIndex++;continue}const amount=Math.min(budget,len),moved=step(dx/len*amount,dz/len*amount);budget-=amount;const progress=len-Math.hypot(next[0]-player.position.x,next[1]-player.position.z);
  if(progress<amount*.65){stuckTime+=dt;if(stuckTime>.18){if(target)beginRepair125();else autoWalk=false;}break;}stuckTime=0;}if(routePath&&routeIndex>=routePath.coords.length){autoWalk=false;$('autoWalk').textContent='도착했어요';if(target&&Math.abs(player.position.y-.95-destination52(target)[2])>=.35)failRoute125('목적지와 층이 달라 이동을 종료했어요.');}}}
 if(!paused&&!flying){const foot=player.position.y-.95,floor=world.floorAt(player.position.x,player.position.z,foot);player.position.y=JumpCore.tick(jump,player.position.y,dt,floor,world.ceilingAt(player.position.x,player.position.z,foot));}rig.animate(paused?0:dt,!!(x||z||autoWalk),jump.airborne,flying&&!interactions.active,12*speedMultiplier*(sprint||touchSprint||keys.ShiftLeft?1.75:1),!paused&&!flying&&!!(keys.KeyQ||keys.KeyC||touchDown),leisure.seated||shuttle.riding||interactions.seated);interactions.pose(performance.now());multiplayer.update(performance.now(),dt,!paused&&!!(x||z||autoWalk),!paused&&!flying&&!!(keys.KeyQ||keys.KeyC||touchDown));
-routeTimer+=dt;if(target&&!arrived52&&!autoWalk&&routeTimer>2){routeTimer=0;routePath=routeTo(target);routeIndex=1;routeDistance=routePath?.distance||0;drawRoute();}
-if(cameraFollow125&&!look&&performance.now()>followHold125&&!explorer125?.busy&&!paused&&(autoWalk||x||z)){yaw+=Math.atan2(Math.sin(player.rotation.y-yaw),Math.cos(player.rotation.y-yaw))*(1-Math.exp(-5*dt));}
-const desiredFocusY=player.position.y+.8;if(smoothFocusY===null||Math.abs(desiredFocusY-smoothFocusY)>6)smoothFocusY=desiredFocusY;else smoothFocusY+=(desiredFocusY-smoothFocusY)*(1-Math.exp(-14*dt));const focus=V(player.position.x,smoothFocusY,player.position.z);let cam;
+routeTimer+=dt;if(target&&!nearArrival128&&!arrived52&&!autoWalk&&routeTimer>2){routeTimer=0;routePath=routeTo(target);routeIndex=1;routeDistance=routePath?.distance||0;drawRoute();}
+if(cameraFollow125&&!look&&performance.now()>followHold125&&!explorer125?.busy&&!paused&&(autoWalk||x||z)){
+ let facing=player.rotation.y;
+ // The 58 approach runs parallel to the facade. Ease toward its footprint
+ // over the final walking approach while the regular follow camera is active.
+ if(autoWalk&&!flying&&target?.shop145){
+  const {end,aim}=target.shop145,remain=Math.hypot(end[0]-player.position.x,end[1]-player.position.z);
+  if(remain<6){
+   const angle=Math.atan2(aim[0]-end[0],aim[1]-end[1]);
+   facing+=Math.atan2(Math.sin(angle-facing),Math.cos(angle-facing))*Math.min(1,(6-remain)/4);
+  }
+ }
+ if(autoWalk&&!flying&&target?.id==='185936759'&&routePath){
+  const end=routePath.coords.at(-1),remaining=Math.hypot(end[0]-player.position.x,end[1]-player.position.z);
+  if(remaining<13){
+   // Aim at the outer corner of the brick wing across the forecourt.
+   const inward=Math.atan2(59.976-player.position.x,729.303-player.position.z);
+   const ease=Math.min(1,(13-remaining)/7);
+   facing+=Math.atan2(Math.sin(inward-facing),Math.cos(inward-facing))*ease;
+  }
+ }
+ yaw+=Math.atan2(Math.sin(facing-yaw),Math.cos(facing-yaw))*(1-Math.exp(-5*dt));
+}
+// Frame a counter from inside the trees and awnings, without changing saved zoom.
+const shopView=target?.shop145;
+let zoomIn=0,tiltDown=0;
+if(shopView&&cameraFollow125&&!look&&performance.now()>followHold125&&!flying&&viewMode==='walk'&&(autoWalk||arrived52)){
+ const [sx,sz,sy]=shopView.end,d=Math.hypot(sx-player.position.x,sz-player.position.z,sy-player.position.y+.95);
+ const weight=Math.max(0,Math.min(1,(13-d)/9));
+ const near=shopView.id==='I08'?5.5:[0,6.7,5.6,8.2,5.25,7,9,8,7,9,7.6,9.4,10.3][+shopView.id];
+ zoomIn=weight*Math.max(0,followDistance-near);tiltDown=weight*Math.max(0,pitch-.10);
+}
+// 301's last turn crosses a narrow deck. Keep the railing below the feet
+// without changing zoom preferences, the lower side entrance or manual look.
+if(target?.id==='228476658' && !shopView && (autoWalk||arrived52) &&
+   cameraFollow125 && !look && performance.now()>followHold125 && !flying && viewMode==='walk'){
+ const deck=nav.exteriorArrivals[target.id]?.[0];
+ if(deck&&arrivalNode(target)===deck.node){
+  const [x,z,y]=nav.points[deck.node];
+  const d=Math.hypot(x-player.position.x,z-player.position.z,y-player.position.y+.95);
+  const t=Math.min(1,Math.max(0,(22-d)/16)),weight=t*t*(3-2*t);
+  zoomIn=weight*Math.max(0,followDistance-18);
+  tiltDown=-weight*Math.max(0,.25-pitch);
+ }
+}
+const blendShop=1-Math.exp(-7*dt);
+shopZoom145+=(zoomIn-shopZoom145)*blendShop;shopTilt145+=(tiltDown-shopTilt145)*blendShop;
+let walkDistance145=Math.max(4,followDistance-shopZoom145);
+const walkPitch145=pitch-shopTilt145;
+const canFrame163=cameraFollow125&&playing&&!flying&&!shuttle.riding&&!reviewView&&viewMode==='walk';
+const chair163=frameSeat163(interactions.seated&&interactions.active,dt,yaw,followDistance,followHold125,!!look||performance.now()<followHold125,!canFrame163||quietSeat163?.matches);
+if(chair163.take)yaw+=chair163.take;
+if(chair163.mix)walkDistance145*=Math.pow(Math.min(1,chair163.range/walkDistance145),chair163.mix);
+const viewYaw163=yaw+chair163.turn;
+const desiredFocusY=player.position.y+.8-chair163.lift*chair163.mix;if(smoothFocusY===null||Math.abs(desiredFocusY-smoothFocusY)>6)smoothFocusY=desiredFocusY;else smoothFocusY+=(desiredFocusY-smoothFocusY)*(1-Math.exp(-14*dt));const focus=V(player.position.x,smoothFocusY,player.position.z);let cam,arcade145=null;
 camera.fov=!playing?.65:.9;camera.mode=(playing&&(viewMode==='top'||viewMode==='campus'))?B.Camera.ORTHOGRAPHIC_CAMERA:B.Camera.PERSPECTIVE_CAMERA;sky.setEnabled(camera.mode!==B.Camera.ORTHOGRAPHIC_CAMERA);if(camera.mode===B.Camera.ORTHOGRAPHIC_CAMERA){const span=(viewMode==='campus'?1500:350)*orbitZoom,aspect=engine.getRenderWidth()/engine.getRenderHeight();camera.orthoTop=span;camera.orthoBottom=-span;camera.orthoLeft=-span*aspect;camera.orthoRight=span*aspect;const metres=viewMode==='campus'?500:100;$('scaleBar').style.width=(metres/(2*span*aspect)*$('world').clientWidth)+'px';$('scaleBar').firstElementChild.textContent=metres+' m · N ↑';}$('scaleBar').hidden=camera.mode!==B.Camera.ORTHOGRAPHIC_CAMERA;scene.fogMode=camera.mode===B.Camera.ORTHOGRAPHIC_CAMERA?B.Scene.FOGMODE_NONE:B.Scene.FOGMODE_EXP2;
-if(!playing&&!entry126){const [gx,gz]=nav.gate.center,gy=height(gx,gz),portrait=$('world').clientWidth/$('world').clientHeight<.8;camera.mode=B.Camera.PERSPECTIVE_CAMERA;camera.position.set(gx+1,gy+(portrait?50:22),gz+(portrait?150:55));camera.setTarget(V(gx,gy+(portrait?-5:7),gz+(portrait?0:-30)));cam=camera.position;}else if(viewMode==='walk'){const passageCeiling=!flying?world.ceilingAt(player.position.x,player.position.z,player.position.y-.95):Infinity,insidePassage=Number.isFinite(passageCeiling)&&Math.abs(passageCeiling-Tunnel80.H)<.01,orbitPitch=insidePassage?Math.min(.12,Math.max(0,pitch)):Math.max(0,pitch),orbitDistance=insidePassage?Math.min(4,followDistance):followDistance,desired=focus.add(V(-Math.sin(yaw)*orbitDistance*Math.cos(orbitPitch),insidePassage?Math.min(.5,Math.max(.1,passageCeiling-focus.y-.6)):Math.max(1.2,orbitDistance*Math.sin(orbitPitch)),-Math.cos(yaw)*orbitDistance*Math.cos(orbitPitch))),direction=desired.subtract(focus).normalize(),distance=B.Vector3.Distance(desired,focus),ray=new B.Ray(focus,direction,distance),hit=rayQuery120.pick(ray,m=>m.name.startsWith('building-')||m.name.startsWith('gate-')||m.metadata?.solid15||m.metadata?.facilityId==='snubear');let safe=hit?.hit?Math.max(.3,hit.distance-.6):distance;for(let d=.3;d<safe;d+=.4){const q=focus.add(direction.scale(d));if(q.y<height(q.x,q.z)+.6){safe=Math.max(.3,d-.4);break}}cam=focus.add(direction.scale(safe));camera.position.copyFrom(cam);camera.setTarget(focus.add(V(0,pitch<0?Math.tan(-pitch)*safe:0,0)));}else if(viewMode==='gatePhoto'){const [gx,gz]=nav.gate.center,gy=height(gx,gz);camera.position.set(gx+1,gy+22,gz+55);camera.setTarget(V(gx,gy+7,gz-30));cam=camera.position;}else{const center=viewMode==='campus'?[(xmin+xmax)/2,(zmin+zmax)/2]:target?.center||[player.position.x,player.position.z],f=V(center[0],height(...center),center[1]);camera.position.copyFrom(f.add((viewMode==='top'||viewMode==='campus')?V(0,2200,-.01):V(-Math.sin(yaw)*(target?.model==='museum'?140:400)*orbitZoom*Math.cos(Math.max(.12,pitch)),(target?.model==='museum'?140:400)*orbitZoom*Math.sin(Math.max(.12,pitch)),-Math.cos(yaw)*(target?.model==='museum'?140:400)*orbitZoom*Math.cos(Math.max(.12,pitch)))));if(viewMode==='oblique')camera.position.y=Math.max(camera.position.y,height(camera.position.x,camera.position.z)+5);camera.setTarget(f);cam=camera.position;}rig.visibility(B.Vector3.Distance(cam,focus)<3?0:1);
+if(!playing&&!entry126){const [gx,gz]=nav.gate.center,gy=height(gx,gz),portrait=$('world').clientWidth/$('world').clientHeight<.8;camera.mode=B.Camera.PERSPECTIVE_CAMERA;camera.position.set(gx+1,gy+(portrait?50:22),gz+(portrait?150:55));camera.setTarget(V(gx,gy+(portrait?-5:7),gz+(portrait?0:-30)));cam=camera.position;}else if(viewMode==='walk'){const passageCeiling=!flying?world.ceilingAt(player.position.x,player.position.z,player.position.y-.95):Infinity,insidePassage=Number.isFinite(passageCeiling)&&Math.abs(passageCeiling-Tunnel80.H)<.01,orbitPitch=insidePassage?Math.min(.12,Math.max(0,walkPitch145)):Math.max(0,walkPitch145),orbitDistance=insidePassage?Math.min(4,walkDistance145):walkDistance145,desired=focus.add(V(-Math.sin(viewYaw163)*orbitDistance*Math.cos(orbitPitch),insidePassage?Math.min(.5,Math.max(.1,passageCeiling-focus.y-.6)):Math.max(1.2,orbitDistance*Math.sin(orbitPitch)),-Math.cos(viewYaw163)*orbitDistance*Math.cos(orbitPitch))),direction=desired.subtract(focus).normalize(),distance=B.Vector3.Distance(desired,focus),ray=new B.Ray(focus,direction,distance),hit=rayQuery120.pick(ray,m=>m.name.startsWith('building-')||m.name.startsWith('gate-')||m.metadata?.solid15||m.metadata?.facilityId==='snubear');let safe=hit?.hit?Math.max(.3,hit.distance-.6):distance;safe=details.annexCameraDistance(ray,safe);for(let d=.3;d<safe;d+=.4){const q=focus.add(direction.scale(d));if(q.y<height(q.x,q.z)+.6){safe=Math.max(.3,d-.4);break}}cam=focus.add(direction.scale(safe));
+ if(playing&&!flying&&!shuttle.riding&&!tour144.active)arcade145=libraryCamera145(player.position,focus,cam,viewYaw163,walkPitch145,walkDistance145,dt);
+ if(arcade145){cam=arcade145.pos;camera.fov=arcade145.fov;}
+ camera.position.copyFrom(cam);camera.setTarget(arcade145?.target??focus.add(V(0,pitch<0?Math.tan(-pitch)*safe:0,0)));
+}else if(viewMode==='gatePhoto'){const [gx,gz]=nav.gate.center,gy=height(gx,gz);camera.position.set(gx+1,gy+22,gz+55);camera.setTarget(V(gx,gy+7,gz-30));cam=camera.position;}else{const center=viewMode==='campus'?[(xmin+xmax)/2,(zmin+zmax)/2]:target?.center||[player.position.x,player.position.z],f=V(center[0],height(...center),center[1]);camera.position.copyFrom(f.add((viewMode==='top'||viewMode==='campus')?V(0,2200,-.01):V(-Math.sin(yaw)*(target?.model==='museum'?140:400)*orbitZoom*Math.cos(Math.max(.12,pitch)),(target?.model==='museum'?140:400)*orbitZoom*Math.sin(Math.max(.12,pitch)),-Math.cos(yaw)*(target?.model==='museum'?140:400)*orbitZoom*Math.cos(Math.max(.12,pitch)))));if(viewMode==='oblique')camera.position.y=Math.max(camera.position.y,height(camera.position.x,camera.position.z)+5);camera.setTarget(f);cam=camera.position;}rig.visibility(!arcade145&&B.Vector3.Distance(cam,focus)<3?0:1);
 if(reviewView){camera.mode=reviewView.span?B.Camera.ORTHOGRAPHIC_CAMERA:B.Camera.PERSPECTIVE_CAMERA;camera.fov=reviewView.fov||.9;camera.position.set(...reviewView.eye);camera.setTarget(V(...reviewView.at));sky.setEnabled(!reviewView.span);if(reviewView.span){camera.orthoTop=reviewView.span;camera.orthoBottom=-reviewView.span;camera.orthoLeft=-reviewView.span*engine.getRenderWidth()/engine.getRenderHeight();camera.orthoRight=-camera.orthoLeft;scene.fogMode=B.Scene.FOGMODE_NONE;$('scaleBar').hidden=false;$('scaleBar').style.width=(100/(2*reviewView.span)*$('world').clientHeight)+'px';$('scaleBar').firstElementChild.textContent='100 m · N ↑';}}
+if(portrait147&&(!residency123||residency123.ready())&&portraitReady151(portrait147)){
+ // Use the first ready walking frame, never the final coach frame. The normal
+ // camera takes over again on the next tick without changing saved distance.
+ const shot=portrait147;portrait147=null;
+ if(!paused&&playing&&(shot.keepsake?nearGate151():B.Vector3.DistanceSquared(player.position,shot.position)<.1)){
+  // A single sharper frame keeps the small lettering legible on a phone.
+  // Respect small GPU limits, cap the buffer and restore it before the next scene.
+  const w=engine.getRenderWidth(),h=engine.getRenderHeight();
+  const max=engine.getCaps().maxTextureSize;
+  const k=Math.min(1.8,1080/Math.min(w,h),Math.sqrt(2000000/(w*h)),max/Math.max(w,h));
+  if(k>1.08){
+   const W=Math.floor(w*k),H=Math.floor(h*k);
+   if(engine.setSize(W,H))restorePortrait153=[w,h,W,H];
+  }
+  const aspect=engine.getRenderWidth()/engine.getRenderHeight(),distance=5.35;
+  const [gx,gz]=nav.gate.center;
+  camera.mode=B.Camera.PERSPECTIVE_CAMERA;
+  camera.position.copyFrom(shot.position).addInPlace(V(-Math.sin(shot.yaw)*distance,.53,-Math.cos(shot.yaw)*distance));
+  camera.setTarget(V(gx,shot.position.y+4.9,gz));
+  camera.fov=2*Math.atan(.6/Math.min(1,aspect));
+  // Pose only for this render. Physics, multiplayer and resume all use the real location.
+  leisure.capture({gate:true,pose:()=>portraitPose151(shot)});
+ }else if(shot.keepsake)explorer125.notice('정문 앞에 멈춰서 다시 찍어 주세요.');
+}
 leisure.reply.applyCamera(B,camera,engine,rig,sky,scene);
 worldPicking125.clearMarker(target?.id);
-const dest52=destination52(target),foot52={x:player.position.x,y:player.position.y-.95,z:player.position.z};
-if(target&&!arrived52&&routePath){
+const dest52=nearArrival128||routePath?.landing||destination52(target),foot52={x:player.position.x,y:player.position.y-.95,z:player.position.z};
+if(target&&!arrived52&&routePath&&!(flying&&(routePath.landing||autoWalk&&!target.point125))){
  const near=Math.hypot(foot52.x-dest52[0],foot52.z-dest52[1]),dy=Math.abs(foot52.y-dest52[2]);
  const atEnd=routeIndex>=routePath.coords.length;
- if((autoWalk||atEnd||target.point125)?near<.16&&dy<.35:Navigation52.arrived(foot52,dest52)){
-  const reached=target;arrived52=true;autoWalk=false;routePath=null;drawRoute();$('autoWalk').hidden=true;
+ if((autoWalk||atEnd||target.point125||target.shop145)?near<.16&&dy<.35:Navigation52.arrived(foot52,dest52)){
+  const reached=target,entrance=entranceFor(target);
+  if(linkedWalk163===reached){
+   linkedWalk163=null;
+   if(!nearArrival128&&!flying)Community107.walkLink?.('arrival');
+  }
+  const door=target.door146?.aim??target.shop145?.aim??entrance?.door;
+  if(door&&!nearArrival128&&!flying){
+   player.rotation.y=Math.atan2(door[0]-foot52.x,door[1]-foot52.z);
+   if(cameraFollow125&&!look&&performance.now()>followHold125)yaw=player.rotation.y;
+  }
+  if(nearArrival128)explorer125?.notice(displayName(target)+' 근처에 도착했어요.');arrived52=true;autoWalk=false;routePath=null;drawRoute();$('autoWalk').hidden=true;
   if(reached.bag125){choose(null);const intent=seatIntent125;leisure.sitAt(reached.bag125,()=>intent===seatIntent125).then(ok=>{if(!ok&&intent===seatIntent125)explorer125.notice('지금은 이 빈백에 앉을 수 없어요.');});}
   else if(reached.stop125){choose(null);if(flying)toggleFlight125();}
  }
@@ -473,5 +873,14 @@ guidanceHint52.hidden=true;guidanceHint52.textContent=flying?'비행 중 · 목�
 if(location.hostname==='127.0.0.1'&&new URLSearchParams(location.search).has('navqa')){const audit=document.getElementById('nav52Audit')||(()=>{const el=document.createElement('pre');el.id='nav52Audit';el.style.cssText='position:fixed;bottom:30px;left:8px;max-width:420px;max-height:115px;overflow:auto;z-index:60;background:#ffffffe8;font:10px monospace;white-space:pre-wrap';document.body.append(el);return el;})();audit.textContent=JSON.stringify({targetId:target?.id,anchor:dest52,player:foot52,routeIndex,routePoints:routePath?.coords.length||0,autoWalk,arrived:arrived52,flying,flight:routePath?.mode==='flight'?{cruise:routePath.cruise,ascent:routePath.ascent,descent:routePath.descent,distance:routeDistance,coords:routePath.coords,planMs:routePath.planMs}:null,routeError:routeError94,cameraYaw:yaw,guide:guideState52,guideObjects:guidance52.objectCount,sceneMeshes:scene.meshes.length,sceneMaterials:scene.materials.length});}
 if(location.search.includes('debug')){const r=world.roadAt(player.position.x,player.position.z);$('debugPanel').hidden=false;$('debugPanel').textContent=JSON.stringify({x:+player.position.x.toFixed(3),z:+player.position.z.toFixed(3),height:+player.position.y.toFixed(3),ground:+height(player.position.x,player.position.z).toFixed(3),blocked:world.blocked(player.position.x,player.position.z),roadDistance:r?+r.d.toFixed(2):null,speed:speedMultiplier,character:profile.character,nickname:profile.nickname,settingsOpen:settings.open,viewMode,flying,jumping:jump.airborne,verticalVelocity:+jump.velocity.toFixed(3),cameraDistance:+followDistance.toFixed(1),pitch:+pitch.toFixed(2),paused,ringPaint:ringStats,render:rendering.metrics()});}if(audit22Status){audit22Status.textContent=JSON.stringify({route:audit22Label,running:autoWalk,segment:routeIndex,position:[player.position.x,player.position.y-.95,player.position.z].map(x=>+x.toFixed(2)),walkingFloor:+world.floorAt(player.position.x,player.position.z,player.position.y-.95).toFixed(2),render:rendering.metrics()});}if(playing){residency123?.startStreaming();mobileSession126?.checkpoint(performance.now());}qa25Tick();updatePlayerName();updateLabels(performance.now(),viewMode);hud(performance.now());leisure.update(performance.now());mobile.update(performance.now());journey125?.update(performance.now());explorer125.update(performance.now());residency123?.setFocus([player.position,camera.position],viewDistance98.level);residency123?.showStatus(playing);viewDistance98.update(performance.now());if(!residency123||residency123.ready()){scene.render();rendering.sample();explorer125.tick(performance.now())}});// A keyboard/viewport resize behind the ready title must not reallocate hidden
 // WebGL targets. Coalesce active-game resize bursts, resize once on entry.
-let resizeTimer121=null;const resize121=()=>{clearTimeout(resizeTimer121);if(!playing&&!reviewView&&window.Title105?.readyState)return;resizeTimer121=setTimeout(()=>{if(!document.hidden&&(playing||reviewView||!window.Title105?.readyState))engine.resize();},150);};window.addEventListener('resize',resize121);scene.onDisposeObservable.addOnce(()=>{window.removeEventListener('resize',rect125);window.visualViewport?.removeEventListener('resize',rect125);clearTimeout(resizeTimer121);window.removeEventListener('resize',resize121);});window.__campus={journey125,residency123,rayQuery120,static119:static119?.stats,bootMemory117:bootMemory117.stats,scene,engine,player,data,nav,height,spawn,world,details,leisure,shuttle,life,interactions,multiplayer,guestbook,mobile,guide124,inputSafety124,viewDistance98,explorer125,rig};installProfile38(B,scene,engine,camera,rendering,world,{view:k=>{reviewView=reviewViews[k];autoWalk=false;playing=false;},walk:()=>perfWalk38(),stop:()=>perfStop38()});
+let resizeTimer121=null;const resize121=()=>{clearTimeout(resizeTimer121);if(!playing&&!reviewView&&window.Title105?.readyState)return;resizeTimer121=setTimeout(()=>{if(!document.hidden&&(playing||reviewView||!window.Title105?.readyState))engine.resize();},150);};window.addEventListener('resize',resize121);scene.onDisposeObservable.addOnce(()=>{window.removeEventListener('resize',rect125);window.visualViewport?.removeEventListener('resize',rect125);clearTimeout(resizeTimer121);window.removeEventListener('resize',resize121);});window.__campus={get flying(){return flying},tour144,details144,journey125,residency123,rayQuery120,static119:static119?.stats,bootMemory117:bootMemory117.stats,scene,engine,player,data,nav,height,spawn,world,details,leisure,shuttle,life,interactions,multiplayer,guestbook,mobile,guide124,inputSafety124,viewDistance98,explorer125,rig};
+cafes145=window.__campus.cafes145=window.Cafes145.install(window.__campus,{
+ playing:()=>playing,
+ available:()=>playing&&!tour144.active&&!window.CampusSocial127?.busy&&!explorer125?.busy&&!leisure.busy&&!shuttle.busy&&!guestbook.busy&&!mobile?.busy&&!journey125?.busy&&!jump.airborne&&!autoWalk&&!verticalTarget125&&!settings.open&&!uiBusy,
+ clear,stop:()=>{cancelManual125();clear()},
+ tryVarsity:()=>explorer125.open('wardrobe',profile.character==='sol'?undefined:'varsity'),
+ frame:(a,k)=>{clear();cancelManual125();yaw=a;player.rotation.y=a;pitch=k==='08'?-.032:+k>5?.045:.10;followDistance=[0,5.8,4.5,8.2,6.7,7,11.3,8,7,10.6,7.6,9.4,10.3][+k];smoothFocusY=null;moveYaw125=null}
+});
+for(const build of [window.buildWest147,window.buildEast147,window.buildCampus147,window.buildPost147,window.buildOutdoor149]) if(build) build(window.__campus);
+installProfile38(B,scene,engine,camera,rendering,world,{view:k=>{reviewView=reviewViews[k];autoWalk=false;playing=false;},walk:()=>perfWalk38(),stop:()=>perfStop38()});
 }catch(e){bootMemory117?.release();bootEngine117?.dispose();window.Title105?.fail('캠퍼스를 준비하지 못했어요. 연결을 확인하고 다시 시도해 주세요.');console.error(e)}})();

@@ -11,9 +11,10 @@ function prepare(data,nav,spec){if(nav.civic42)return nav.civic42;const ids=new 
  const local=(p,axis)=>(p[0]-l.center[0])*axis[0]+(p[1]-l.center[1])*axis[1];
  const us=apron.p.map(p=>local(p,l.u)),vs=apron.p.map(p=>local(p,l.v));
  l.cultureLanding={endU:Math.max(...us),minV:Math.min(...vs),maxV:Math.max(...vs),y:apron.lo};
- // A dedicated upper-lawn destination node, joined to clear upper-surface nodes only.
- let candidates=nav.points.map((p,i)=>({p,i,d:Math.hypot(p[0]-b.approach42[0],p[1]-b.approach42[1])})).filter(q=>{const dx=q.p[0]-l.center[0],dz=q.p[1]-l.center[1],u=dx*l.u[0]+dz*l.u[1],v=dx*l.v[0]+dz*l.v[1];return Math.abs(u)<45&&v<24&&v>-33&&Math.hypot(q.p[0]-b.center[0],q.p[1]-b.center[1])>10;}).sort((a,b)=>a.d-b.d);
- b.anchor42=nav.points.length;nav.points.push([...b.approach42,l.base+l.rise]);for(const c of candidates.slice(0,3))nav.edges.push([b.anchor42,c.i,c.d]);nav.anchors.snubear=b.anchor42;
+ // WalkCore connects this point when it creates the upper lawn. The three
+ // nearest points in plan belong to the parking aisle beneath the deck.
+ b.anchor42=nav.points.push([...b.approach42,l.base+l.rise])-1;
+ nav.anchors.snubear=b.anchor42;
  b.collision42=[[0,0,1.59,1.16],[-1,.9,.825,1],[1,.9,.825,1],[-1.65,.53,.525,.515],[1.65,.53,.525,.515]].map(q=>q.map(x=>x*b.height/5.5));nav.civic42=spec;return spec;
 }
 function build(B,scene,spec){const colors={eave:'#eeeae1',green:'#7c9a68',leaf:'#789462',panel:'#deddd5',steel:'#eeeae2',glass:'#77a5aa',glassBlue:'#719eae',door:'#536f73',frame:'#435b60',spandrel:'#86b7b3',dark:'#4a5054',roof:'#566268',ribbed:'#bec6ca',stone:'#c9cbc4',rail:'#7e9295',metal:'#aebbc1',service:'#a7b1b6'},materials={};

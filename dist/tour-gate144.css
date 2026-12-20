@@ -1,0 +1,4 @@
+#tour144 .t144GateEnd{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#f5f9fffb,#fffef8fa);user-select:none}
+#tour144 .t144GateEnd img{display:block;position:absolute;top:42%;left:50%;width:clamp(155px,25vw,340px);height:auto;transform-origin:center;pointer-events:none}
+@media(orientation:portrait){#tour144 .t144GateEnd img{width:52%;top:43%}}
+@media(max-height:480px){#tour144 .t144GateEnd img{width:23%;top:39%}}

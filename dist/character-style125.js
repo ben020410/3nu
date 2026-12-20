@@ -1,11 +1,14 @@
 /* BUILD125: bounded, versioned cosmetics. Names/routes/physics stay outside this model. */
 (function(root,f){if(typeof module==='object')module.exports=f();else root.CharacterStyle125=f()})(this,()=>{
- const colors=[{id:'navy',name:'네이비',hex:'#263b70'},{id:'blue',name:'블루',hex:'#6e9fbd'},{id:'cream',name:'크림',hex:'#ded3b7'},{id:'sage',name:'세이지',hex:'#7b9b83'},{id:'red',name:'버건디',hex:'#a15b5f'}],kinds=['rio','baekhak','cat'],wears=['none','scarf','cap'];
- const normalize=s=>({kind:kinds.includes(s?.kind)?s.kind:'rio',wear:wears.includes(s?.wear)?s.wear:'none',color:colors.some(c=>c.id===s?.color)?s.color:'navy'});
+ const colors=[{id:'navy',name:'네이비',hex:'#263b70'},{id:'blue',name:'블루',hex:'#6e9fbd'},{id:'cream',name:'크림',hex:'#ded3b7'},{id:'sage',name:'세이지',hex:'#7b9b83'},{id:'red',name:'버건디',hex:'#a15b5f'}],kinds=['rio','baekhak','cat','sol'],outfits={marine:'마린 스카프',hood:'후드',varsity:'과잠',winter:'겨울 코트',degree:'졸업복',photo:'출사복'},wears=['none','scarf','cap',...Object.keys(outfits)];
+ const modelId=(base,wear)=>base!=='sol'&&Object.hasOwn(outfits,wear)?base+'-'+(wear==='marine'?'scarf':wear):base;
+ const normalize=s=>s?.kind==='sol'?{kind:'sol',wear:'none',color:'navy'}:({kind:kinds.includes(s?.kind)?s.kind:'rio',wear:wears.includes(s?.wear)?s.wear:'none',color:colors.some(c=>c.id===s?.color)?s.color:'navy'});
  const valid=s=>s&&typeof s==='object'&&!Array.isArray(s)&&Object.keys(s).every(k=>['wear','color'].includes(k))&&wears.includes(s.wear)&&colors.some(c=>c.id===s.color);
- function load(storage,kind){try{return normalize({...JSON.parse(storage.getItem('3nu.style125')||'{}'),kind})}catch{return normalize({kind})}}
- function save(storage,s){try{storage.setItem('3nu.style125',JSON.stringify(normalize(s)));return true}catch{return false}}
- return{colors,kinds,wears,normalize,valid,load,save};
+ let sessionStyle;
+ function load(storage,kind){if(sessionStyle)return normalize({...sessionStyle,kind});try{return normalize({...JSON.parse(storage.getItem('3nu.style125')||'{}'),kind})}catch{return normalize({kind})}}
+ // Sol's uniform is part of the mesh. Keep the last interchangeable outfit.
+ function save(storage,s){const value=normalize(s);if(value.kind==='sol')return true;try{storage.setItem('3nu.style125',JSON.stringify(value));sessionStyle=null;return true}catch{sessionStyle=value;return false}}
+ return{colors,kinds,wears,outfits,modelId,normalize,valid,load,save};
 });
 function createCastClothes126(B,scene){
  const meta=scene.metadata||(scene.metadata={});
@@ -49,8 +52,8 @@ function createStylePreview125(B,engine,canvas){
  let scene=null,rig=null,target=null,camera=null,pending=false,active=false,last=0,pose='idle',time=0,closed=false;
  function ensure(){if(scene)return;scene=new B.Scene(engine);scene.clearColor=new B.Color4(.97,.97,.95,0);camera=new B.FreeCamera('wardrobe125-camera',new B.Vector3(.35,.9,4.1),scene);camera.setTarget(new B.Vector3(0,0,0));camera.fov=.52;camera.freezeProjectionMatrix(B.Matrix.PerspectiveFovLH(.52,280/340,.1,100));scene.activeCamera=camera;new B.HemisphericLight('wardrobe125-light',new B.Vector3(-.4,1,1),scene).intensity=.95;rig=createWalker15(B,scene);rig.player.rotation.y=.15;target=new B.RenderTargetTexture('wardrobe125-preview',{width:280,height:340},scene,false,true);target.activeCamera=camera;target.clearColor=new B.Color4(0,0,0,0);canvas.width=280;canvas.height=340;}
  function open(style){closed=false;ensure();active=true;set(style)}
- function set(style){ensure();rig.setCharacter(style.kind);rig.setStyle(style);target.renderList=rig.player.getChildMeshes();last=0}
- async function tick(now){if(!active||pending||now-last<100)return;last=now;pending=true;try{time+=.1;rig.animate(.1,pose==='walk',false,false,9,false,false);if(pose==='wave')rig.actionPose('wave',time);target.render();const read=target.readPixels();engine.restoreDefaultFramebuffer();const pixels=await read;if(closed||!pixels)return;const ctx=canvas.getContext('2d'),im=new ImageData(new Uint8ClampedArray(pixels.buffer,pixels.byteOffset,pixels.byteLength),280,340);ctx.putImageData(im,0,0);canvas.style.transform='scaleY(-1)';}finally{engine.restoreDefaultFramebuffer();pending=false;if(closed)destroy()}}
+ function set(style){ensure();rig.setCharacter(style.kind);rig.setStyle(style);last=0}
+ async function tick(now){if(!active||pending||now-last<100)return;last=now;pending=true;try{time+=.1;rig.animate(.1,pose==='walk',false,false,9,false,false);if(pose==='wave')rig.actionPose('wave',time);target.renderList=rig.player.getChildMeshes();target.render();const read=target.readPixels();engine.restoreDefaultFramebuffer();const pixels=await read;if(closed||!pixels)return;const ctx=canvas.getContext('2d'),im=new ImageData(new Uint8ClampedArray(pixels.buffer,pixels.byteOffset,pixels.byteLength),280,340);ctx.putImageData(im,0,0);canvas.style.transform='scaleY(-1)';}finally{engine.restoreDefaultFramebuffer();pending=false;if(closed)destroy()}}
  function destroy(){if(pending)return;rig?.dispose125?.();scene?.dispose();scene=rig=target=camera=null;}
- return{open,set,rotate:dx=>{if(rig){rig.player.rotation.y+=dx*.014;last=0}},pose:v=>{pose=v;last=0},tick,close(){active=false;closed=true;destroy()},audit:()=>({active,pending,context:'shared',size:[280,340]})};
+ return{open,set,ready:()=>rig?.styleAudit().ready,rotate:dx=>{if(rig){rig.player.rotation.y+=dx*.014;last=0}},pose:v=>{pose=v;last=0},tick,close(){active=false;closed=true;destroy()},audit:()=>({active,pending,context:'shared',size:[280,340]})};
 }

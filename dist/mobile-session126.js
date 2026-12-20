@@ -28,7 +28,7 @@
     if (diagnostic) return null;
     const invite = window.PhotoReply126?.entryPoint?.();
     if (inCampus(invite, nav.bounds)) return {kind:'photo', ...invite};
-    if (matchMedia('(pointer:coarse)').matches) {
+    if (!window.Title105?.gateOrigin && matchMedia('(pointer:coarse)').matches) {
       let pose;
       try { pose = readPose(sessionStorage, nav.bounds, world); } catch {}
       if (pose) return {kind:'resume', ...pose};

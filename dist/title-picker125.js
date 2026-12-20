@@ -1,8 +1,9 @@
 /* Normalized silhouette center, foot and height in each existing camera or poster. */
 const castPortrait127 = {
-  baekhak: {height:1, rig:[.493,.898,.820], poster:[.505,.943,.872], wardrobe:[.504,.915,.794]},
-  rio: {height:.80, rig:[.493,.900,.818], poster:[.509,.915,.759], wardrobe:[.505,.929,.697]},
-  cat: {height:.78, rig:[.507,.903,.828], poster:[.447,.920,.833], wardrobe:[.496,.929,.706]}
+  baekhak: {height:1, rig:[.493,.898,.820], poster:[.493,.898,.820], wardrobe:[.504,.915,.794]},
+  rio: {height:.80, rig:[.493,.900,.818], poster:[.493,.900,.818], wardrobe:[.505,.929,.697]},
+  cat: {height:.78, rig:[.507,.903,.828], poster:[.507,.903,.828], wardrobe:[.496,.929,.706]},
+  sol: {height:.865, rig:[.492,.903,.820], poster:[.492,.903,.820], wardrobe:[.439,.926,.768]}
 };
 function frameCastPortrait127(element,kind,view) {
   const cast=castPortrait127[kind];
@@ -19,7 +20,7 @@ function createTitlePicker125(form) {
   const stage = picker.querySelector('.modelStage');
   let poster = stage.querySelector('img');
   const caption = picker.querySelector('output');
-  const castIds={baekhak:'jaha',rio:'dongdong',cat:'seolgi'};
+  const castIds={baekhak:'jaha',rio:'dongdong',cat:'seolgi',sol:'sol'};
   let canvas, gl, program, activeModel, frame=0, angle=.175;
   let requestedChoice = null, displayedChoice = null, revision = 0;
 
@@ -28,7 +29,83 @@ function createTitlePicker125(form) {
   let lifetime = new AbortController();
   let warmTimer;
 
+  // Use the existing title context. No second engine or campus scene is loaded here.
+  const openButton=form.querySelector('#closet143');
+  const store=(()=>{try{return window.localStorage}catch{return null}})();
+  const saved=kind=>CharacterStyle125.load(store,kind);
+  const previewKey=(kind,wear)=>CharacterStyle125.modelId(castIds[kind],wear);
+  const dialog=document.createElement('dialog');
+  dialog.id='fitting143';
+  dialog.setAttribute('aria-labelledby','closetName143');
+  dialog.innerHTML=`<div class="room143"><header><h2 id="closetName143"></h2>
+   <button type="button" aria-label="옷장 닫기" class="close143"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button></header>
+   <div class="mirror143"></div>
+   <section><div class="choices143"></div><p role="status"></p><button type="button" class="apply143">이 옷 입기</button></section></div>`;
+  form.after(dialog);
+  const mirror=dialog.querySelector('.mirror143'),list=dialog.querySelector('.choices143');
+  const apply=dialog.querySelector('.apply143'),status=dialog.querySelector('p');
+  const outfits={none:'기본',...CharacterStyle125.outfits};
+  let draft,opening,original,serial=0;
+  const showSelection=()=>{for(const b of list.children)b.setAttribute('aria-pressed',String(b.dataset.outfit===draft.wear))};
+  function present(model){
+    cancelAnimationFrame(frame);frame=0;
+    activeModel=model;
+    frameCastPortrait127(canvas,draft.kind,'rig');draw();
+  }
+  async function tryOn(wear){
+    const turn=++serial;
+    apply.disabled=true;status.textContent='옷을 불러오고 있어요.';
+    try{
+      const model=await modelFor(previewKey(draft.kind,wear));
+      if(turn!==serial||!dialog.open)return;
+      present(model);draft.wear=wear;showSelection();
+      status.textContent='드래그해서 돌려보기';
+      apply.disabled=false;
+    }catch{
+      if(turn!==serial||!dialog.open)return;
+      status.textContent='미리보기를 불러오지 못했어요. 다시 눌러 주세요.';
+    }
+  }
+  function closeRoom(save){
+    if(!dialog.open)return;
+    serial++;
+    if(save)CharacterStyle125.save(store,draft);
+    else if(original)present(original);
+    else{activeModel=null;if(canvas)canvas.hidden=true}
+    picker.prepend(stage);dialog.close();original=null;
+    openButton.focus({preventScroll:true});trimModels();
+  }
+  openButton.onclick=()=>{
+    if(!displayedChoice||requestedChoice!==displayedChoice||displayedChoice.value==='sol')return;
+    opening=saved(displayedChoice.value);draft={...opening};original=activeModel;
+    dialog.querySelector('h2').textContent=caption.textContent+'의 옷장';
+    list.replaceChildren();
+    for(const [wear,label] of Object.entries(outfits)){
+      const b=document.createElement('button');b.type='button';b.dataset.outfit=wear;b.textContent=label;
+      b.onclick=()=>tryOn(wear);list.append(b);
+    }
+    mirror.append(stage);dialog.showModal();showSelection();
+    if(!Object.hasOwn(outfits,opening.wear)){
+      status.textContent='현재 소품을 유지하려면 옷장을 닫아 주세요.';apply.disabled=true;
+    }else tryOn(opening.wear);
+  };
+  apply.onclick=()=>closeRoom(true);
+  dialog.querySelector('.close143').onclick=()=>closeRoom(false);
+  dialog.oncancel=e=>{e.preventDefault();closeRoom(false)};
+  dialog.onclick=e=>{if(e.target===dialog)closeRoom(false)};
+  openButton.disabled=true;
+  function trimModels(){
+    // Keep base rigs and at most two extra looks, including the undo target.
+    for(const [key,model] of readyModels){
+      if([...readyModels.keys()].filter(id=>id.includes('-')).length<=2)break;
+      if(!key.includes('-')||model===activeModel||model===original)continue;
+      gl.deleteTexture(model.paint);gl.deleteBuffer(model.vertices);gl.deleteBuffer(model.indices);
+      readyModels.delete(key);models.delete(key);
+    }
+  }
+
   function release() {
+    if(dialog.open)closeRoom(false);
     clearTimeout(warmTimer);
     cancelAnimationFrame(frame);frame=0;activeModel=null;
     warmTimer = null;
@@ -86,13 +163,14 @@ function createTitlePicker125(form) {
     gl.enable(gl.DEPTH_TEST);
   }
 
-  function modelFor(kind) {
-    if (models.has(kind)) return models.get(kind);
+  function modelFor(key) {
+    if (models.has(key)) return models.get(key);
     const signal = lifetime.signal;
     const pending = (async () => {
+      const version=key==='sol'?'?v=154b':'?v=141';
       const [response,atlas] = await Promise.all([
-        fetch('assets/cast126/'+castIds[kind]+'.title.bin',{signal}),
-        (async()=>{const image=new Image();image.src='assets/cast126/'+castIds[kind]+'.webp';await image.decode();return image;})()
+        fetch('assets/cast126/'+key+'.title.bin'+version,{signal}),
+        (async()=>{const image=new Image();image.src='assets/cast126/'+key+'.webp'+version;await image.decode();return image;})()
       ]);
       if (!response.ok) throw Error('Preview unavailable');
       let bytes = await response.arrayBuffer();
@@ -121,11 +199,11 @@ function createTitlePicker125(form) {
         count: header.getUint32(4,true)
       };
     })();
-    models.set(kind,pending);
+    models.set(key,pending);
     pending.then(model => {
-      if (models.get(kind) === pending) readyModels.set(kind, model);
+      if (models.get(key) === pending) {readyModels.set(key, model);setTimeout(trimModels,0);}
     }, () => {
-      if (models.get(kind) === pending) models.delete(kind);
+      if (models.get(key) === pending) models.delete(key);
     });
     return pending;
   }
@@ -148,15 +226,19 @@ function createTitlePicker125(form) {
   }
 
   function show(choice = choices.find(input => input.checked)) {
-    if (!choice || requestedChoice === choice) return;
+    if (dialog.open || !choice || requestedChoice === choice) return;
     requestedChoice = choice;
     const turn = ++revision;
     const kind = choice.value;
+    const key=previewKey(kind,saved(kind).wear);
+    openButton.disabled=true;
     const hint = picker.querySelector('.rotate-hint127');
     const live = () => turn === revision;
     let modelShown = false, posterShown = false;
 
     function commitSelection() {
+      openButton.hidden=kind==='sol'||!modelShown;
+      openButton.disabled=openButton.hidden;
       if (displayedChoice === choice) return;
       displayedChoice = choice;
       picker.dataset.cast = kind;
@@ -174,7 +256,7 @@ function createTitlePicker125(form) {
     frameCastPortrait127(nextPoster,kind,'poster');
     nextPoster.alt = '';
     nextPoster.draggable = false;
-    nextPoster.src = 'assets/title125/' + encodeURIComponent(kind) + '.webp?v=126';
+    nextPoster.src = choice.closest('label').querySelector('img[data-settings-src]').dataset.settingsSrc;
     const posterReady = nextPoster.decode().then(() => {
       if (!live()) return;
       poster.replaceWith(nextPoster);
@@ -189,7 +271,7 @@ function createTitlePicker125(form) {
     }).catch(() => { /* A ready rig can still supply this selection. */ });
 
     function showRig(model) {
-      if (!live()) return;
+      if (!live() || dialog.open) return;
       cancelAnimationFrame(frame);
       frame = 0;
       if (displayedChoice !== choice || !activeModel) angle = .175;
@@ -205,7 +287,7 @@ function createTitlePicker125(form) {
         warmTimer = setTimeout(async () => {
           for (const other of choices) {
             if (signal.aborted) break;
-            try { await modelFor(other.value); } catch { /* Its poster stays available. */ }
+            try { await modelFor(castIds[other.value]); } catch { /* Its poster stays available. */ }
           }
         }, 150);
       }
@@ -214,13 +296,13 @@ function createTitlePicker125(form) {
     async function posterOnly() {
       await posterReady;
       if (!live()) return;
-      if (posterShown) hint.hidden = true;
+      if (posterShown) {hint.hidden = true;openButton.hidden=true;}
       else requestedChoice = displayedChoice; // Both assets failed; allow a new attempt.
     }
     if (!window.DecompressionStream) { posterOnly(); return; }
-    const ready = readyModels.get(kind);
+    const ready = readyModels.get(key);
     if (ready) showRig(ready);
-    else modelFor(kind).then(showRig).catch(posterOnly);
+    else modelFor(key).then(showRig).catch(posterOnly);
   }
 
   function step(delta) {

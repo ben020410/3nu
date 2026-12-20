@@ -1,6 +1,6 @@
 /* BUILD103: baked safe paths, stable logical residents, bounded pooled rendering. */
 async function createCampusLife103(B,scene,world,nav,plan,player,shuttle,leisure,hooks){
- const [raw,socialSpec127]=await Promise.all([fetch('data/campus-life103.json').then(r=>r.json()),fetch('data/social-places127.json').then(r=>{if(!r.ok)throw Error();return r.json()}).catch(()=>({places:[]}))]);const spots=raw.spots,coats=['cheese','tuxedo','calico','tabby','black','cream'],roles=['commuter','reader','artist','musician','athlete','relax'],dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+ const [raw,socialSpec127]=await Promise.all([fetch('data/campus-life103.json?v=145r3').then(r=>r.json()),fetch('data/social-places127.json').then(r=>{if(!r.ok)throw Error();return r.json()}).catch(()=>({places:[]}))]);const spots=raw.spots,coats=['cheese','tuxedo','calico','tabby','black','cream'],roles=['commuter','reader','artist','musician','athlete','relax'],dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
  const residents=raw.residents.map((n,i)=>({...n,coat:coats[i%6],role:roles[i%6],phase:(i*.6180339)%1,speed:.65+(i%7)*.07,rest:6+i%8,position:{...n.path.pts[0]},heading:0,action:'idle',seated:false,model:null,lastAnim:0}));
  for(const n of residents){n.path.cumulative=[0];for(let i=1;i<n.path.pts.length;i++){const a=n.path.pts[i-1],b=n.path.pts[i];n.path.cumulative.push(n.path.cumulative.at(-1)+Math.hypot(b.x-a.x,b.z-a.z));}n.path.len=n.path.cumulative.at(-1);}
  // Four existing residents become stable landmark neighbours; no population/model increase.

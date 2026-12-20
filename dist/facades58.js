@@ -6,8 +6,13 @@ const Facades58=(()=>{
   if(!handles(b))return false;
   const id=b.id.split('-part')[0],V=(x,y,z)=>new B.Vector3(x,y,z),p=b.p,c=b.center,datum=b.siteDatum??height(...c),base=b.foundationDatum46??Math.min(...p.map(q=>height(...q)))-.7;
   const palette={stone:'#d4d0c2',brick:'#a37f60',wood:'#a68c67',woodLight:'#b39b77',panel:'#c4c8c4',redbrick:'#805d51',silver:'#d1d5d2',white:'#dfdfd4',glass:'#587981',frame:'#495d60',dark:'#414c50',roof:'#adb4b1',metal:'#bec9c8',tile:'#c2a16e',rubble:'#b3ac92'};
+  Object.assign(palette,{asiaGlazing:'#97adb2',warmMasonry:'#ad9379'});
   const cache=scene._facades58Materials||(scene._facades58Materials={});
   function material(k){if(cache[k])return cache[k];const m=new B.StandardMaterial('exterior58-'+k,scene);m.diffuseColor=B.Color3.FromHexString(palette[k]);m.specularColor=k==='glass'?new B.Color3(.24,.28,.28):k==='metal'?new B.Color3(.25,.25,.25):new B.Color3(.03,.03,.03);m.backFaceCulling=false;m.metadata={facade53:true,facade58:true};
+   if(k==='asiaGlazing'){
+    m.specularColor=new B.Color3(.24,.29,.30);
+    m.emissiveColor=new B.Color3(.055,.072,.078);
+   }
    if(['stone','brick','redbrick','silver','tile','rubble'].includes(k)){const t=new B.DynamicTexture('finish58-'+k,{width:512,height:512},scene,true),ctx=t.getContext();ctx.fillStyle=palette[k];ctx.fillRect(0,0,512,512);let seed=41;const rand=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296);const rows=(k==='brick'||k==='redbrick')?32:k==='tile'?24:k==='rubble'?7:4,cols=(k==='brick'||k==='redbrick')?10:k==='tile'?12:k==='rubble'?6:3,h=512/rows,w=512/cols;
     for(let y=0;y<rows;y++)for(let x=-1;x<=cols;x++){const a=x*w+(y%2&&k!=='stone'?w/2:0),v=rand();ctx.fillStyle=v>.5?'rgba(255,255,250,.055)':'rgba(53,62,59,.045)';ctx.fillRect(a,y*h,w,h);ctx.strokeStyle=(k==='brick'||k==='redbrick')?'rgba(235,220,198,.24)':'rgba(75,80,72,.16)';ctx.lineWidth=k==='rubble'?2:1;ctx.strokeRect(a+.5,y*h+.5,w-1,h-1);}t.update();t.anisotropicFilteringLevel=4;t.wrapU=t.wrapV=B.Texture.WRAP_ADDRESSMODE;m.diffuseColor=B.Color3.White();m.diffuseTexture=t;
    }cache[k]=m;return m;
@@ -30,9 +35,66 @@ const Facades58=(()=>{
 
   const s=b.officialProfile||(id==='167663455'?{height:b.h,rows:6,floorHeights:Array(6).fill(b.h/6),windowSpacing:4}:{height:b.h,rows:4,floorHeights:Array(4).fill(b.h/4),windowSpacing:3.4}),h=s.height,top=datum+h;
   const wall=id==='231168241'?'brick':id==='167663455'?'silver':id==='297044753'?'dark':'stone';
+  if(id==='231168241'){
+   // The 101 podium keeps the full closed footprint. The upper wings follow
+   // its two original axes. The setback and link dimensions are estimates.
+   const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+   const at=(t,u)=>mix(mix(p[0],p[1],t),mix(p[7],p[5],t),u);
+   const slender=(t,u)=>mix(mix(p[1],p[2],t),mix(p[4],p[3],t),u);
+   const first=datum+s.floorHeights[0],roofMain=top-.78,roofSide=top;
+   const main=[at(0,.025),at(.88,.025),at(.88,.89),at(0,.89)];
+   const side=[slender(.18,.02),slender(1,.02),slender(1,.98),slender(.18,.98)];
+   slab(p,base,first,'stone');
+   for(let i=0;i<p.length;i++){
+    const e=edge(i),n=Math.max(1,Math.round(e.len/3.3));
+    // The campus photo shows continuous ground glazing on the street side.
+    // Other elevations retain a pale plinth and individual openings.
+    if(i>=4&&i<=6){
+     e.face('asiaGlazing',.5,datum+.38,e.len,first-datum-.76,.04);
+     for(let j=0;j<=n;j++)e.bar('metal',j/n,datum+.38,.10,first-datum-.76,.13,.09);
+     e.bar('metal',.5,datum+2.64,e.len,.10,.14,.07);
+    }else{
+     for(let j=0;j<n;j++)e.face('asiaGlazing',(j+.5)/n,datum+.91,e.len/n*.69,first-datum-1.76,.04);
+    }
+    e.bar('stone',.5,first-.31,e.len,.31,.33,.11);
+   }
+   slab(p,first,first+.11,'roof');
+   for(const [poly,roof] of [[main,roofMain],[side,roofSide]]){
+    slab(poly,first+.11,roof,'warmMasonry');
+    slab(poly,roof,roof+.14,'roof');
+    for(let i=0;i<poly.length;i++){
+     const e=edge(i,poly),isEnd=poly===side&&(i===0||i===2);
+     const n=isEnd?1:Math.max(1,Math.round(e.len/3.25));
+     e.face('warmMasonry',.5,first+.11,e.len,roof-first-.11,.018);
+     for(let row=0;row<4;row++){
+      const pitch=(roof-first-.68)/4,y=first+.34+row*pitch;
+      for(let j=0;j<n;j++){
+       const t=(j+.5)/n,width=isEnd?1.10:e.len/n*.42;
+       e.face('frame',t,y+.30,width+.19,pitch-.60,.033);
+       e.face('asiaGlazing',t,y+.41,width,pitch-.84,.046);
+       e.bar('stone',t,y+.29,width+.22,.09,.25,.08);
+      }
+     }
+     e.bar('stone',.5,roof-.13,e.len,.14,.31,.10);
+    }
+   }
+   // Only the narrow upper span seen in the SNU photograph. Its underside
+   // remains above the closed podium, well above the outdoor walking surface.
+   const link=[at(.88,.37),slender(.18,.54),slender(.18,.69),at(.88,.47)];
+   const soffit=first+(roofMain-first)*.75;
+   slab(link,soffit,soffit+.47,'frame');
+   for(const i of [0,2]){
+    const e=edge(i,link);
+    e.face('asiaGlazing',.5,soffit+.47,e.len,.83,.015);
+    e.bar('metal',.5,soffit+1.30,e.len,.055,.10,.035);
+   }
+   return finish(roofSide+.14);
+  }
   slab(p,base,top,wall);slab(p,top,top+.15,'roof');
   const longest=Math.max(...p.map((q,i)=>Math.hypot(q[0]-p[(i+1)%p.length][0],q[1]-p[(i+1)%p.length][1])));
+  const replaced149=Exteriors149.build(B,scene,b,datum,h);
   for(let i=0;i<p.length;i++){
+   if(replaced149?.has(i))continue;
    const e=edge(i);if(e.len<.6)continue;e.face(wall,.5,datum,e.len,h,.015);
    const n=Math.max(1,Math.round(e.len/s.windowSpacing)),bay=e.len/n,curve=id==='167663455'&&i>=5&&i<=11;
    if(id==='297044753'){
@@ -65,9 +127,6 @@ const Facades58=(()=>{
       for(let j=0;j<n;j++)e.window((j+.5)/n,y+.18,bay*.96,fh-.55,'metal',.22);
       e.bar('silver',.5,y+fh-.30,e.len,.22,.32,.12);
      }
-    }else if(id==='231168241'){
-     for(let j=0;j<n;j++)e.window((j+.5)/n,y+.5,bay*.42,fh-1.0,'frame',.35);
-     e.bar('metal',.5,y+fh-.2,e.len,.12,.30,.13);
     }
    }
    if(id==='238935654')for(const t of[0,1])e.bar('stone',t,datum,.38,h,.55,.18);

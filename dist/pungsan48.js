@@ -6,7 +6,24 @@ function cache(c){if(!caches.has(c))caches.set(c,{floor:grid(c.floors),roof:grid
 function triY(t,x,z){const[a,b,c]=t,vx=b[0]-a[0],vz=b[2]-a[2],wx=c[0]-a[0],wz=c[2]-a[2],dx=x-a[0],dz=z-a[2],det=vx*wz-vz*wx;if(Math.abs(det)<1e-10)return null;const s=(dx*wz-dz*wx)/det,q=(vx*dz-vz*dx)/det;return s>=-1e-7&&q>=-1e-7&&s+q<=1.0000001?a[1]+s*(b[1]-a[1])+q*(c[1]-a[1]):null;}
 function floor(c,x,z){if(!c)return null;let h=null;for(const t of cache(c).floor.get(key(x,z))||[]){const y=triY(t,x,z);if(y!==null)h=h===null?y:Math.max(h,y);}return h;}
 function blocked(c,x,z,r,feet){if(!c)return false;for(const q of c.trees)if(Math.hypot(x-q.x,z-q.z)<r+q.trunkRadius&&feet<q.y+q.h*.7)return true;if(!Number.isFinite(feet))return false;for(const [dx,dz]of[[0,0],[r,0],[-r,0],[0,r],[0,-r]])for(const t of cache(c).roof.get(key(x+dx,z+dz))||[]){const y=triY(t,x+dx,z+dz);if(y!==null&&y>feet-.12&&y<feet+1.82)return true;}return false;}
-function prepare(data,nav,c){nav.pungsan48=c;for(const b of data.buildings)if(b.id===c.id)b.pungsan48=c;cache(c);}
+// The open plaza meets a low canopy at the end of this approach. Keep the
+// destination on its own approach edge while leaving the shared map node intact.
+function connectPlazaArrival(nav,c){
+ const id=nav.anchors?.[c.id],end=nav.points?.[id];
+ if(!end||!blocked(c,end[0],end[1],.42,end[2]))return;
+ const links=nav.edges.filter(([a,b])=>a===id||b===id);
+ if(links.length!==1)return;
+ const [a,b]=links[0],neighbor=a===id?b:a,from=nav.points[neighbor];
+ const length=Math.hypot(from[0]-end[0],from[1]-end[1]);
+ for(let setback=.25;setback<Math.min(3,length);setback+=.25){
+  const t=setback/length,p=end.map((v,i)=>v+(from[i]-v)*t);
+  // Include clearance to turn toward the venue after arriving.
+  if(blocked(c,p[0],p[1],.82,p[2]))continue;
+  const arrival=nav.points.push(p)-1;
+  nav.edges.push([neighbor,arrival]);nav.anchors[c.id]=arrival;return;
+ }
+}
+function prepare(data,nav,c){nav.pungsan48=c;for(const b of data.buildings)if(b.id===c.id)b.pungsan48=c;cache(c);connectPlazaArrival(nav,c);}
 function build(B,scene,c){const V=(x,y,z)=>new B.Vector3(x,y,z),colors={silver:'#b9c3c7',edge:'#b9c1c4',arch:'#9aa9ae',stone:'#afb3ad',riser:'#929c98',aisle:'#c0c2b9',seatBack:'#9aa69e',turf:'#7e9e62',stage:'#bdbfb8',backdrop:'#3a4445',glass:'#48666c',frame:'#75878a'},mats={};
 for(const [n,color]of Object.entries(colors)){const m=new B.StandardMaterial('pungsan48-'+n,scene);m.diffuseColor=B.Color3.FromHexString(color);m.specularColor=new B.Color3(...(['silver','arch','glass'].includes(n)?[.19,.21,.22]:[.025,.025,.025]));m.specularPower=48;m.backFaceCulling=false;mats[n]=m;}
 for(const n of ['silver','arch','stone','seatBack','aisle','stage','backdrop']){const tex=new B.DynamicTexture('pungsan48-'+n+'-texture',{width:256,height:256},scene,true),ctx=tex.getContext();ctx.fillStyle='#ffffff';ctx.fillRect(0,0,256,256);if(n==='silver'||n==='arch'){for(let j=0;j<4;j++)for(let i=0;i<4;i++){const v=242+((i*7+j*3)%9);ctx.fillStyle=`rgb(${v},${v},${v})`;ctx.fillRect(i*64,j*64,64,64);}ctx.strokeStyle='#afb7ba';ctx.lineWidth=.9;for(let i=0;i<=4;i++){ctx.beginPath();ctx.moveTo(i*64,0);ctx.lineTo(i*64,256);ctx.moveTo(0,i*64);ctx.lineTo(256,i*64);ctx.stroke();}tex.uScale=tex.vScale=.25;}else if(n==='backdrop'){ctx.fillStyle='#b1b8b7';for(let i=0;i<256;i+=12)ctx.fillRect(i,0,2,256);}else{for(let i=0;i<900;i++){const v=235+(i*17%20);ctx.fillStyle=`rgb(${v},${v},${v})`;ctx.fillRect(i*37%256,i*59%256,2,2);}ctx.strokeStyle='#dcddd8';ctx.lineWidth=.65;ctx.strokeRect(0,0,256,256);}tex.update();tex.anisotropicFilteringLevel=8;tex.wrapU=tex.wrapV=B.Texture.WRAP_ADDRESSMODE;mats[n].diffuseTexture=tex;}

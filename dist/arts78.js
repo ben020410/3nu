@@ -1,7 +1,7 @@
 /* Architectural reconstruction: dimensions and vegetation placement are model estimates. */
 (function(root,factory){const api=factory();if(typeof module==='object')module.exports=api;else root.Arts78=api;})(this,()=>{
 const ID='439693758',D=88.65926319928778;
-const C={"main":[[51.187,314.258],[81.849,346.956],[121.799,334.017],[117.8,321.65],[86.1,332.0],[60.7,305.3]],"v":{"R0":[60.7,14.5,305.3],"R1":[73.4,16.4,318.65],"R2":[86.1,21.0,332],"R3":[102,20.2,326.82],"R4":[117.8,16,321.65],"F0":[68,0.25,294],"F1":[84,7.6,302],"F2":[99,16.2,305],"F3":[108,8.8,306],"F4":[118.4,13.8,310],"G0":[68,0,294],"G1":[84,2,302],"G2":[99,4,305],"G3":[108,5.5,306],"G4":[118.4,6,310],"G_R0":[60.7,0,305.3],"G_R4":[117.8,6,321.65]},"roof":[["R0","R1","F1"],["R1","F2","F1"],["R1","R2","F2"],["R2","R3","F2"],["R3","F3","F2"],["R3","F4","F3"],["R3","R4","F4"]],"glass":[["R0","F0","F1"],["F1","F2","G2"],["F1","G2","G1"],["F2","F3","G3"],["F2","G3","G2"],["F3","F4","G4"],["F3","G4","G3"],["R0","G_R0","F0"],["F0","G1","F1"],["R4","G4","F4"],["R4","G_R4","G4"]],"mask":[[52,237],[88,239],[125,267],[136,298],[118,310],[94,303],[68,292],[57,268]],"windows":[[0.12,0.42,0.56,0.88],[0.12,0.42,0.56,0.88],[0.42,0.56,0.88],[0.12,0.25,0.76,0.89]]};
+const C={"main":[[51.187,314.258],[81.849,346.956],[121.799,334.017],[117.8,321.65],[86.1,332.0],[60.7,305.3]],"v":{"R0":[60.7,14.5,305.3],"R1":[73.4,16.4,318.65],"R2":[86.1,21.0,332],"R3":[102,20.2,326.82],"R4":[117.8,16,321.65],"F0":[77.37,0.25,301.57],"F1":[84,7.6,302],"F2":[99,16.2,305],"F3":[108,8.8,306],"F4":[118.4,13.8,310],"G0":[77.37,0,301.57],"G1":[84,2,302],"G2":[99,4,305],"G3":[108,5.5,306],"G4":[118.4,6,310],"G_R0":[60.7,0,305.3],"G_R4":[117.8,6,321.65]},"roof":[["R0","R1","F1"],["R1","F2","F1"],["R1","R2","F2"],["R2","R3","F2"],["R3","F3","F2"],["R3","F4","F3"],["R3","R4","F4"]],"glass":[["R0","F0","F1"],["F1","F2","G2"],["F1","G2","G1"],["F2","F3","G3"],["F2","G3","G2"],["F3","F4","G4"],["F3","G4","G3"],["R0","G_R0","F0"],["F0","G1","F1"],["R4","G4","F4"],["R4","G_R4","G4"]],"mask":[[52,237],[88,239],[125,267],[136,298],[118,310],[94,303],[68,292],[57,268]],"windows":[[0.12,0.42,0.56,0.88],[0.12,0.42,0.56,0.88],[0.42,0.56,0.88],[0.12,0.25,0.76,0.89]]};
 
 const clamp=v=>Math.max(0,Math.min(1,v)),smooth=v=>{v=clamp(v);return v*v*(3-2*v)},inside=(x,z,p)=>{let hit=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>z)!=(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])hit=!hit;}return hit;};
 function distance(x,z,a,b){const dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1));return Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz);}
@@ -15,7 +15,9 @@ function prepare(data,nav){if(nav.arts78)return;paths=[];for(const r of nav.road
  if(!inside(x,z,C.mask)||roadClear(x,z)<r+1.6||inside(x,z,atrium)||Math.hypot(x-64.6,z-300.2)<7||data.buildings.some(b=>inside(x,z,b.p)||b.p.some((a,i)=>distance(x,z,a,b.p[(i+1)%b.p.length])<r+1))||trees.some(t=>Math.hypot(x-t.x,z-t.z)<r+t.r*.6)||oldTrees.some(t=>Math.hypot(x-t[0],z-t[1])<5.5))continue;
  trees.push({x,z,h,r,pine});}
  // Reuse an existing outside junction and add only the entrance's short approach.
- const entry=[63.2,299.1,D],near=nav.points.map((p,i)=>[Math.hypot(p[0]-56.456,p[1]-297.581),i]).sort((a,b)=>a[0]-b[0])[0][1];
+ // Place the arrival outside the same southwest door after aligning the atrium tip.
+ const a=C.v.G_R0,tip=C.v.G0,dx=tip[0]-a[0],dz=tip[2]-a[2],len=Math.hypot(dx,dz);
+ const entry=[a[0]+dx*.52+dz/len*1.2,a[2]+dz*.52-dx/len*1.2,D],near=nav.points.map((p,i)=>[Math.hypot(p[0]-56.456,p[1]-297.581),i]).sort((a,b)=>a[0]-b[0])[0][1];
  const anchor=nav.points.length;nav.points.push(entry);nav.edges.push([near,anchor]);nav.anchors[ID]=anchor;
  // Old speculative path segments inside the new atrium cannot be advertised as through-routes.
  const removed=[];nav.edges=nav.edges.filter(e=>{const a=nav.points[e[0]],b=nav.points[e[1]],hit=[.2,.5,.8].some(t=>inside(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,atrium));if(hit)removed.push(e);return!hit;});
@@ -87,5 +89,25 @@ function build(B,scene,b,ground){if(b.id!==ID)return false;const V=(x,y,z)=>new 
  for(const k of Object.keys(buffers)){const m=k==='trunk'?B.MeshBuilder.CreateCylinder('arts78-tree-stems',{height:1,diameter:1,tessellation:6},scene):k==='pine'?B.MeshBuilder.CreateCylinder('arts78-pine-crowns',{height:1,diameterTop:.16,diameterBottom:2,tessellation:9},scene):B.MeshBuilder.CreateIcoSphere('arts78-leaf-crowns',{radius:1,subdivisions:2,flat:false},scene);m.material=mat(k==='trunk'?'wood':k);m.isPickable=false;m.thinInstanceSetBuffer('matrix',new Float32Array(buffers[k]),16,true);if(colors[k])m.thinInstanceSetBuffer('color',new Float32Array(colors[k]),4,true);}
  scene.metadata={...scene.metadata,arts78:{trees:trees.length,buildingId:ID,roofFaces:C.roof.length,glassFaces:C.glass.length,drawGroups:Object.keys(groups).length}};return true;
 }
+// Arts cafeteria. The lower path stays at the existing street level.
+// The ramp and the landing above use independent height and collision tests.
+const passage147=(()=>{
+ const nx=-.7294523231418133,nz=.6840316573544033,ox=81.849-19.2*nz,oz=346.956+19.2*nx;
+ const local=(x,z)=>[-nz*(x-ox)+nx*(z-oz),nx*(x-ox)+nz*(z-oz)];
+ const rise=3.72,soffit=3.025,ramp=d=>rise*Math.max(0,Math.min(1,(17.65-d)/13.51));
+ function ceiling(x,z,feet){
+  const [u,d]=local(x,z);
+  return feet<D+soffit&&Math.abs(u)<2.52&&d>=0&&d<=5.71?D+soffit:Infinity
+ }
+ function floor(x,z,feet){
+  if(x<48||x>83||z<321||z>358)return;
+  const [u,d]=local(x,z);
+  if(d<0)return;
+  if(u>=-10.98&&u< -7.26&&d<=17.65)return D+ramp(d);
+  if(u>=-7.26&&u< -2.57&&d<=4.14)return D+rise;
+  if(Math.abs(u)<=2.57&&d<=5.71&&feet>D+soffit)return D+rise
+ }
+ return {frame:[ox,oz,nx,nz],local,ceiling,floor,rise,soffit,ramp};
+})();
 function routes(world,nav){const ids=['168003059','168003064'],out=ids.map(id=>({zone:'74동 주변',road:id,coords:nav.roads.find(r=>r.id===id).p.map(p=>p.slice(0,2))}));out[0].coords=out[0].coords.slice(0,-1);const a=nav.arts78;out.push({zone:'74동 현관',road:'entry',coords:[world.points[a.near].slice(0,2),world.points[a.anchor].slice(0,2)]});for(const r of out){r.startFeet=world.floorAt(...r.coords[0]);r.endFeet=world.floorAt(...r.coords.at(-1));}return out;}
-return{prepare,build,height,partition,treeHit,blocked,routes,config:C,datum:D};});
+return{prepare,build,height,partition,treeHit,blocked,routes,config:C,datum:D,passage147,ceiling147:passage147.ceiling};});

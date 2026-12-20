@@ -5,7 +5,19 @@
  const matches=(q,x,z)=>q.polygons.some((p,i)=>contains(x,z,p)&&!(q.holes[i]||[]).some(h=>contains(x,z,h)));
  function prepare(data,nav,world){const byId=new Map(data.buildings.map(b=>[b.id,b]));
   data.facilityLabels=ids.map(id=>{let model=byId.get(id),polygons,holes=[];
-   if(id==='waterfall73'){if(!nav.waterfall73)return null;polygons=[nav.waterfall73.outer];const approach=polygons[0].reduce((a,p)=>p[0]>a[0]?p:a),anchor=world.nearest(...approach,true);if(anchor!==null)nav.anchors[id]=anchor;model={id,name:'공대폭포',facility:true,p:polygons[0],label49:{id,name:'공대폭포',displayName:'공대폭포'}};}
+   if(id==='waterfall73'){if(!nav.waterfall73)return null;polygons=[nav.waterfall73.outer];const approach=polygons[0].reduce((a,p)=>p[0]>a[0]?p:a),anchor=world.nearest(approach[0]+3.2,approach[1],true)??world.nearest(...approach,true)??world.nearest(...approach);if(anchor!==null)nav.anchors[id]=anchor;model={id,name:'공대폭포',facility:true,p:polygons[0],label49:{id,name:'공대폭포',displayName:'공대폭포'}};
+    // End this facility's own walk on the downstream bank, without changing
+    // the shared road graph or inserting a new path into the campus.
+    if(anchor!==null){
+      const course=[nav.points[anchor],[115.5,-579.7],[105.3,-576],[98,-575.75],[89,-579.1],[87.6,-586]]
+        .map(([x,z])=>[x,z,world.floorAt(x,z)]);
+      if(course.every((p,i)=>!i||(world.clearLine(course[i-1],p)&&world.canWalkTo(course[i-1],p)&&world.canWalkTo(p,course[i-1])))){
+        model.point125=course.at(-1);model.waypoints125=course;
+        // Share the existing opt-in camera follow behavior used at entrances.
+        model.entrance131={node:anchor,label:'물가',door:[104.5,-589.8]};
+      }
+    }
+   }
    else if(!model?.label49)return null;
    else if(id==='place-acro'){const stairs=nav.library17.surfaces.filter(q=>q.id.startsWith('main-front-')||(q.sources||[]).some(s=>s.startsWith('main-front-')));polygons=stairs.map(q=>q.p);holes=stairs.map(q=>q.holes||[]);}
    else polygons=[nav.facilities.find(f=>f.id===id)?.outer||model.p];

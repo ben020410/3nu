@@ -4,8 +4,75 @@ async function timedFetch(url,options={}){const controller=new AbortController()
 async function timedJSON(url,options={}){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);try{const r=await fetch(url,{...options,signal:controller.signal});return{r,data:await r.json()}}finally{clearTimeout(timer)}}
 async function connect(force=false){if(force)session=null;if(!session)session=(async()=>{try{const {r,data:s}=await timedJSON('/api/session',{cache:'no-store'});if(!r.ok)throw Error();if(typeof s.csrf!=='string')throw Error();csrf=s.csrf;Drafts113.configure(s.environment);return s}catch{session=null;throw Object.assign(Error('온라인 서버에 연결하지 못했어요. 혼자 탐방은 계속할 수 있고, 글은 연결 후 저장할 수 있어요.'),{uncertain:false})}})();return session}
 async function request(url,method='GET',body){await connect();const write=method!=='GET';let r,data;try{({r,data}=await timedJSON(url,{method,cache:'no-store',headers:write?{'Content-Type':'application/json','X-CSRF-Token':csrf}:{},body:write?JSON.stringify(body||{}):undefined}))}catch{throw Object.assign(Error(write?'서버 응답을 확인하지 못했어요. 이미 저장됐을 수 있어요. 같은 내용으로 저장 확인을 누르면 중복 없이 확인합니다.':'서버 연결이 늦거나 끊겼어요. 잠시 후 다시 불러와 주세요.'),{uncertain:write})}if(!r.ok){if(r.status===401)session=null;throw Object.assign(Error(r.status>=500?'서버가 응답하지 못했어요. 저장 여부를 확인하려면 같은 요청으로 다시 시도해 주세요.':data.error||'요청을 처리하지 못했어요.'),{retryAt:data.retryAt,retryAfter:data.retryAfter,status:r.status,uncertain:write&&r.status>=500})}return data}
-function event(kind){const visible=!document.hidden,name=playing?visitName:undefined;presenceQueue=presenceQueue.catch(()=>{}).then(async()=>{try{await connect();await timedFetch('/api/visits',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify({tab,kind,visible,name}),keepalive:true})}catch{}});return presenceQueue}
-window.Community107={request,connect,async socialToken(){let s=await connect();if(!s.social||s.social.expires<Date.now()+60000)s=await connect(true);return s.social?.token||null},timedFetch,timedJSON,enter(name){visitName=typeof name==='string'?name:'';playing=true;event('enter')},leave(){playing=false;event('leave')},rename(name){visitName=name;if(playing)event('heartbeat')},get playing(){return playing}};
+const tags=window.location?new URLSearchParams(window.location.search).getAll('from'):[];
+const cardSource=tags.length===1&&['ig-gate','ig-gate-story'].includes(tags[0]);
+const campaign=cardSource||tags.length===1&&['tour-reel','tour-quiz','snu-bear','instagram','youtube','ig-220','ig-301','ig-library'].includes(tags[0])?tags[0]:'untagged';
+let firstVisit=true, pendingStart=false, pendingComplete=false;
+// Batch with presence. A first mode may be queued just before enter().
+const pendingMetrics=new Set();
+let metricFlushAt=0;
+function metric(kind,value){
+ if(kind!=='mode'&&(!playing||document.hidden))return;
+ let code;
+ if(kind==='mode'&&['tour','free','fresh'].includes(value))code='m:'+value;
+ if(kind==='photo')code='p:save';
+ if(kind==='building'&&typeof value==='string'&&/^(?:(?:vw|relation)\/|official-)?[0-9-]{1,19}$/.test(value))code='b:'+value;
+ if(kind==='facility'&&typeof value==='string'){
+  if(/^(?:0[1-9]|1[0-2])$/.test(value))code='f:'+value;
+  else{
+   const row=window.Student146?.rows?.find(r=>'life-'+r.number+'-'+r.name===value);
+   if(!row)return;
+   let hash=2166136261;
+   for(let i=0;i<value.length;i++)hash=Math.imul(hash^value.charCodeAt(i),16777619);
+   code='f:'+(row.shop||'x'+(hash>>>0).toString(36));
+  }
+ }
+ if(!code||pendingMetrics.has(code)||pendingMetrics.size>=96)return;
+ pendingMetrics.add(code);
+ // At most six optional flushes per minute alongside the normal heartbeat.
+ if(playing&&!document.hidden&&Date.now()>=metricFlushAt){
+  metricFlushAt=Date.now()+10000;
+  event('heartbeat');
+ }
+}
+// Send fixed labels through the existing serialized title queue, never the message or image.
+function card(action){
+ if(cardSource&&!playing&&!document.hidden&&['preview','save','share','walk'].includes(action))event('title',action);
+}
+// Report only a route that was started by the dedicated title button.
+function walkLink(step){
+ if(playing&&!document.hidden&&['ig-220','ig-301','ig-library'].includes(campaign)&&['start','arrival'].includes(step))
+  event('heartbeat',undefined,campaign+'/'+step);
+}
+function event(kind,cardAction,walkAction){
+ const visible=!document.hidden,name=playing?visitName:undefined;
+ const active=visible&&kind!=='leave',inGame=active&&playing;
+ const started=inGame&&pendingStart,completed=inGame&&pendingComplete;
+ presenceQueue=presenceQueue.catch(()=>{}).then(async()=>{
+  try{
+   await connect();
+   const source=active?(firstVisit?campaign:'untagged'):undefined;
+   const tour=started&&pendingStart?'start':completed&&pendingComplete?'complete':undefined;
+   const batch=(inGame||kind==='leave')?[...pendingMetrics].slice(0,24):[];
+   const metrics=batch.length?batch:undefined;
+   const response=await timedFetch('/api/visits',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify({tab,kind,visible,name,source,tour,metrics,card:cardAction,walkLink:walkAction}),keepalive:true});
+   if(!response.ok)return;
+   for(const code of batch)pendingMetrics.delete(code);
+   if(active)firstVisit=false;
+   if(tour==='start')pendingStart=false;
+   if(tour==='complete')pendingComplete=false;
+  }catch{}
+ });
+ return presenceQueue;
+}
+function tour(step){
+ if(!playing)return;
+ if(step==='start')pendingStart=true;
+ else if(step==='complete')pendingComplete=true;
+ else return;
+ if(!document.hidden)event('heartbeat');
+}
+window.Community107={cardSource,card,walkLink,tour,metric,request,connect,async socialToken(){let s=await connect();if(!s.social||s.social.expires<Date.now()+60000)s=await connect(true);return s.social?.token||null},timedFetch,timedJSON,enter(name){visitName=typeof name==='string'?name:'';playing=true;event('enter')},leave(){playing=false;event('leave')},rename(name){visitName=name;if(playing)event('heartbeat')},get playing(){return playing}};
 connect().then(()=>event('title')).catch(()=>{});setInterval(()=>{if(playing&&!document.hidden)event('heartbeat')},15000);document.addEventListener('visibilitychange',()=>event(document.hidden?'leave':playing?'enter':'title'));addEventListener('pagehide',()=>event('leave'));
 })();
 function createGuestbook107(B,scene,player,world,hooks){
@@ -33,12 +100,17 @@ function createGuestbook107(B,scene,player,world,hooks){
  const element=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
  function status(s){message.textContent=s}function stopTimer(){clearInterval(countdown);countdown=null;retryAt=0}function failed(e){status(e.message||'연결하지 못했어요. 작성한 내용은 그대로 유지됩니다.');if(e.retryAfter){retryAt=Date.now()+e.retryAfter*1000;clearInterval(countdown);countdown=setInterval(()=>{const left=Math.max(0,Math.ceil((retryAt-Date.now())/1000));status(left?`${e.message} ${left}초 후 다시 시도할 수 있어요.`:'다시 시도할 수 있어요.');if(!left)stopTimer()},1000)}}
  function button(text,fn){const b=element('button',text);b.type='button';b.onclick=fn;return b}
- function entry(p){const row=element('article',undefined,'communityEntry'),avatar=element('img');avatar.src=p.character==='cat'?'assets/explorer125/cat.webp':'assets/title105/'+p.character+'.webp';avatar.alt=p.character==='cat'?'고양이':p.character==='rio'?'오리':'백학';const body=element('div'),head=element('div',undefined,'entryHead');head.append(element('strong',p.name+(p.mine?' · 내 글':'')),element('small',new Date(p.created).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})));body.append(head,element('p',p.status==='deleted'?'삭제한 글':p.body),element('small','글 #'+p.id+(p.status==='hidden'?' · 관리자 숨김':'')));const actions=element('div',undefined,'entryActions');if(p.mine&&p.status!=='deleted'){actions.append(button('수정',()=>write(p)),button('삭제',async()=>{if(!confirm('이 글을 삭제할까요? 삭제 후 되돌릴 수 없어요.'))return;try{await Community107.request('/api/posts/'+p.id,'DELETE');await load();status('글을 삭제했어요.')}catch(e){failed(e)}}))}if(!p.mine&&p.status==='visible')actions.append(button('신고',()=>report(p,actions)));body.append(actions);row.append(avatar,body);return row}
+ function guestPortrait(img,kind){
+  const avatar=CharacterStyle125.kinds.includes(kind)?kind:'rio';
+  img.src='assets/title125/'+encodeURIComponent(avatar)+'.webp?v=141';
+  img.alt={cat:'고양이',baekhak:'백학',rio:'오리',sol:'솔이'}[avatar]||'';
+ }
+ function entry(p){const row=element('article',undefined,'communityEntry'),avatar=element('img');guestPortrait(avatar,p.character);const body=element('div'),head=element('div',undefined,'entryHead');head.append(element('strong',p.name+(p.mine?' · 내 글':'')),element('small',new Date(p.created).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})));body.append(head,element('p',p.status==='deleted'?'삭제한 글':p.body),element('small','글 #'+p.id+(p.status==='hidden'?' · 관리자 숨김':'')));const actions=element('div',undefined,'entryActions');if(p.mine&&p.status!=='deleted'){actions.append(button('수정',()=>write(p)),button('삭제',async()=>{if(!confirm('이 글을 삭제할까요? 삭제 후 되돌릴 수 없어요.'))return;try{await Community107.request('/api/posts/'+p.id,'DELETE');await load();status('글을 삭제했어요.')}catch(e){failed(e)}}))}if(!p.mine&&p.status==='visible')actions.append(button('신고',()=>report(p,actions)));body.append(actions);row.append(avatar,body);return row}
  function report(p,actions){actions.replaceChildren();const select=element('select');select.setAttribute('aria-label','신고 사유');for(const reason of['도배','부적절한 내용','삭제 요청','기타']){const option=element('option',reason);option.value=reason;select.append(option)}actions.append(select,button('신고 보내기',async()=>{try{await Community107.request('/api/posts/'+p.id+'/report','POST',{reason:select.value});actions.replaceChildren(element('small','신고를 접수했어요. 관리자가 확인합니다.'))}catch(e){failed(e)}}),button('취소',()=>load()))}
  async function load(append=false){const id=++loadId;status('글을 불러오는 중…');try{const r=await Community107.request('/api/posts?mine='+(mode==='mine'?1:0)+(append&&next?'&before='+next:''));if(id!==loadId||!d.open)return;if(!append)list.replaceChildren();r.posts.forEach(p=>list.append(entry(p)));if(!list.children.length)list.append(element('p',mode==='mine'?'이 브라우저에서 작성한 글이 없습니다.':'아직 등록된 글이 없어요. 첫 이야기를 남겨주세요.','empty'));next=r.next;more.hidden=!next;status('')}catch(e){if(id===loadId)failed(e)}}
  function listView(){writeTurn++;form.hidden=true;list.hidden=false;$('.communityTabs').hidden=false;$('[data-write]').hidden=false;$('.communityFooter').hidden=false;editing=null;stopTimer();load()}
  function draftUI(){area.readOnly=saving||!!record?.pending;$('[data-save]').disabled=saving;$('[data-discard]').disabled=saving;$('[data-cancel]').disabled=saving;$('[data-save]').textContent=record?.pending?'저장 확인':editing?'수정 저장':'등록하기';$('[data-draft-note]').textContent=Drafts113.message();$('[data-count]').textContent=[...area.value].length}
- async function write(post=null){if(saving)return;const turn=++writeTurn;try{await Community107.connect()}catch{}if(turn!==writeTurn||!d.open)return;editing=post;slot=post?'guest:edit:'+post.id:'guest:new';draftScope=Drafts113.scope;record=Drafts113.get(slot)||Drafts113.fresh(post?.body||'');area.value=record.body;$('[data-name]').value=hooks.profile().nickname||post?.name||'';$('[data-avatar]').src=hooks.profile().character==='cat'?'assets/explorer125/cat.webp':'assets/title105/'+hooks.profile().character+'.webp';list.hidden=true;form.hidden=false;$('.communityTabs').hidden=true;$('[data-write]').hidden=true;$('.communityFooter').hidden=true;draftUI();status(record.pending?'이전 저장 응답을 확인하지 못했어요. 저장 확인으로 중복 없이 확인해 주세요.':'');area.focus()}
+ async function write(post=null){if(saving)return;const turn=++writeTurn;try{await Community107.connect()}catch{}if(turn!==writeTurn||!d.open)return;editing=post;slot=post?'guest:edit:'+post.id:'guest:new';draftScope=Drafts113.scope;record=Drafts113.get(slot)||Drafts113.fresh(post?.body||'');area.value=record.body;$('[data-name]').value=hooks.profile().nickname||post?.name||'';guestPortrait($('[data-avatar]'),post?.character||hooks.profile().character);list.hidden=true;form.hidden=false;$('.communityTabs').hidden=true;$('[data-write]').hidden=true;$('.communityFooter').hidden=true;draftUI();status(record.pending?'이전 저장 응답을 확인하지 못했어요. 저장 확인으로 중복 없이 확인해 주세요.':'');area.focus()}
  area.oninput=()=>{if(saving||record?.pending)return;record=Drafts113.put(slot,Drafts113.fresh(area.value));draftUI()};
  form.onsubmit=async e=>{e.preventDefault();if(saving||retryAt>Date.now()||!record)return;const name=$('[data-name]'),nameError=PlayerState.validate(name.value);if(nameError){status(nameError);name.focus();return}const body=area.value;if(!body.trim()||[...body].length>300){status('내용은 1~300자로 작성해 주세요.');return}if(Date.now()-record.created>=86400000){status('초안 보관 시간이 지났어요. 내용을 복사한 뒤 다시 열어 주세요.');return}const requestSlot=slot,requestScope=draftScope,postId=editing?.id;let payload;saving=true;draftUI();try{await Community107.connect();if(Drafts113.scope!==requestScope)throw Error('연결한 환경이 달라졌어요. 내용을 복사한 뒤 글쓰기를 다시 열어 주세요.');hooks.setNickname(name.value);const p=hooks.profile();payload={...(record.payload||{key:record.key,body}),name:p.nickname,character:p.character};record=Drafts113.put(requestSlot,{...record,pending:true,payload:{key:payload.key,body:payload.body}});draftUI();await Community107.request('/api/posts'+(postId?'/'+postId:''),postId?'PUT':'POST',payload);Drafts113.clear(requestSlot,record.key);area.value='';listView();status('저장했어요.')}catch(e){if(!e.uncertain&&Drafts113.scope===requestScope){record=Drafts113.put(requestSlot,{...record,pending:false})}failed(e)}finally{saving=false;draftUI()}};
  $('[data-discard]').onclick=()=>{if(saving)return;if(!confirm(record?.pending?'이미 저장됐을 수 있어요. 브라우저의 초안만 삭제할까요?':'이 초안을 삭제할까요?'))return;Drafts113.clear(slot,record?.key);record=Drafts113.fresh();area.value='';draftUI();status('초안을 삭제했어요.')};

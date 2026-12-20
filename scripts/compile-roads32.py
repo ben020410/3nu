@@ -2,6 +2,7 @@
 No overlay meshes, changed building footprints, or architectural floor edits.
 """
 import json,pathlib,math,collections,hashlib
+from pedestrian_ownership133 import pedestrian_surface
 import shapely as S
 from shapely.geometry import Polygon,Point,LineString,box
 from shapely.strtree import STRtree
@@ -53,7 +54,7 @@ for point,items in ends.items():
  transitions[i,e]=w;transitions[j,f]=w;taperlog.append(dict(ids=[a['id'],b['id']],at=point,widths=[a['width'],b['width']],joinWidth=w))
 changes=[];rb=[];pb=[];zone=collections.defaultdict(lambda:dict(roads=0,walkways=0,widthEdits=0))
 for i,r in enumerate(N['roads']):
- line=LineString(r['p']);z=','.join(str(math.floor(c/400))for c in r['p'][0]);isroad=r['category']=='road';zone[z]['roads'if isroad else'walkways']+=1
+ line=LineString(r['p']);z=','.join(str(math.floor(c/400))for c in r['p'][0]);isroad=r['category']=='road' and not pedestrian_surface(r);zone[z]['roads'if isroad else'walkways']+=1
  w=r['width'];new=w
  if r['kind']=='footway' and w>=2 and not woods.covers(line):new=3.2
  elif r['kind']=='path' and paved.intersects(line):new=2.8

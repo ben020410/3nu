@@ -30,13 +30,43 @@ const Facades63=(()=>{
 
   const h=b.h,top=datum+h,rows=Math.max(1,Math.round(h/4)),fh=h/rows,natural=id==='238937635',wall=natural?'redbrick':'panel';
   slab(p,base,top,wall);slab(p,top,top+.1,'roof');
+  const replaced149=Exteriors149.build(B,scene,b,datum,h);
   for(let i=0;i<p.length;i++){
+   if(replaced149?.has(i))continue;
    const e=edge(i);if(e.len<2)continue;e.face(wall,.5,datum,e.len,h,.015);
-   // Widened end of the existing footprint; no alteration to its base or opening policy.
-   if(!natural && [0,9,10].includes(i)){
-    e.face('panel',.5,datum,e.len,h,.04);
-    for(const t of [.08,.50,.92]){const ww=Math.min(e.len*.13,2.6);e.face('blue',t,datum+.3,ww,h-.8,.06);for(let row=1;row<rows;row++)e.bar('metal',t,datum+row*fh,ww,.10,.27,.16);e.bar('metal',t-ww/e.len/2,datum+.3,.08,h-.8,.22,.16);e.bar('metal',t+ww/e.len/2,datum+.3,.08,h-.8,.22,.16);}
-    e.bar('metal',.5,top-.10,e.len,.16,.40,.16);continue;
+   // 102, P10. The earlier model assigns the glass corner to this wider
+   // end of the plan. Keep that choice, the existing storeys and solid base.
+   if(!natural && [0,8,9,10].includes(i)){
+    const L=e.len,lo=datum+fh-.55;
+    e.face('panel',.5,datum,L,h,.035);
+    e.face('glass',.5,datum+.12,L-.07,lo-datum-.13,.065);
+    const count=Math.round(L/1.55);
+    for(let j=1;j<count;j++)e.bar('frame',j/count,datum+.13,.075,lo-datum-.13,.15,.139);
+    const ribbon=(t,w)=>{
+     const n=Math.max(1,Math.round(w/1.31));
+     e.face('blue',t,lo,w,top-lo-.18,.071);
+     for(let j=0;j<=n;j++)e.bar('frame',t+w*(j/n-.5)/L,lo,.068,top-lo-.18,.115,.143);
+     for(let j=1;j<rows;j++){
+      const y=datum+j*fh;
+      e.bar('metal',t,y,w,.58,.14,.15);
+      e.bar('frame',t,y+.51,w,.09,.53,.24);
+      e.bar('frame',t,y+2.6,w,.075,.09,.15);
+     }
+    };
+    if(i===10){
+     for(const [t,w]of [[.04,.077],[.31,.068],[.5,.187],[.69,.068],[.96,.077]])ribbon(t,L*w);
+     for(const t of [.394,.606])e.bar('panel',t,lo,.39,top-lo,.65,.29);
+     for(const t of [.174,.826])for(let j=1;j<rows*2;j++)
+      e.bar('frame',t,lo+j*(top-lo)/(rows*2),L*.19,.04,.045,.07);
+    }else ribbon(.5,L-.09);
+    e.bar('metal',.5,lo-.19,L,.21,.43,.18);
+    e.bar('frame',.5,top-.2,L,.18,.46,.17);
+    // Slim roofline frame and separate short overhangs within the current height.
+    for(let j=0;j<=count;j++)e.bar('metal',j/count,top-.91,.065,.83,.09,.32);
+    e.bar('metal',.5,top-.91,L,.072,.11,.33);
+    if(i===10)for(const t of [.21,.79])e.bar('frame',t,top-.06,L*.42,.12,1.16,.44);
+    else e.bar('frame',.5,top-.06,L,.12,1.14,.43);
+    continue;
    }
    const n=Math.max(1,Math.round(e.len/3.8)),bay=e.len/n;
    for(let row=0;row<rows;row++){

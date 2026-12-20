@@ -29,9 +29,28 @@ const Facades56=(()=>{
   function finish(top){for(const [k,g]of Object.entries(groups)){const m=new B.Mesh('building-'+b.id+'-detail-exterior56-'+k,scene),vd=new B.VertexData(),n=[];B.VertexData.ComputeNormals(g.p,g.i,n);vd.positions=g.p;vd.indices=g.i;vd.normals=n;vd.uvs=g.uv;vd.applyToMesh(m);m.material=material(k);m.metadata={buildingId:id,labelSurfaceId49:id,exterior56:true};m.freezeWorldMatrix();}b.base=base;b.top=top;b.facade53=true;b.heightRecord={groundDatum:datum,roofElevation:top,structureHeight:top-datum,uncertainty:'Existing model datum; facade depths and photo-relative proportions are design estimates'};return true;}
 
   const s=b.officialProfile,h=s.height,top=datum+h;
-  const wall=({'439693756':'silver','386890861':'brick','185936759':'redbrick','439693755':'stone','386889980':'stone','297046999':'stone','297047243':'brick'})[id];
+  const wall=({'439693756':'silver','386890861':'stone','185936759':'redbrick','439693755':'stone','386889980':'stone','297046999':'stone','297047243':'brick'})[id];
+  // The SK complex has a taller bar behind the low wing. Its outside edges
+  // follow the existing footprint. The transverse return is an estimated seam.
+  let roofTop=top+.15;
+  if(id==='185936759'){
+   const upper=[...p.slice(0,3), ...p.slice(14)];
+   roofTop=datum+Math.min(b.h,h+5.35);
+   slab(upper,top+.15,roofTop,'redbrick');
+   slab(upper,roofTop,roofTop+.15,'roof');
+   for(let i=0;i<upper.length;i++){
+    const e=edge(i,upper);
+    if(e.len<.5)continue;
+    e.face('redbrick',.5,top+.15,e.len,roofTop-top-.15,.015);
+    if(e.len<8)continue;
+    const count=Math.max(1,Math.floor((e.len-2)/5.2));
+    for(let j=0;j<count;j++)e.face('glass',(j+.5)/count,top+1.65,1.45,1.75,.045);
+   }
+  }
   slab(p,base,top,wall);slab(p,top,top+.15,'roof');
+  const replaced149=Exteriors149.build(B,scene,b,datum,h);
   for(let i=0;i<p.length;i++){
+   if(replaced149?.has(i))continue;
    const e=edge(i);if(e.len<.6)continue;
    e.face(wall,.5,datum,e.len,h,.015);
    // Keep the previous floor and bay schedule. Unconfirmed entrance/arch/core locations are not inferred.
@@ -52,16 +71,58 @@ const Facades56=(()=>{
      e.bar('frame',.5,y+fh-.50,e.len,.19,.20,.09);
      e.bar('silver',.5,y+fh-.20,e.len,.18,.45,.16);
     }else if(id==='386890861'){
-     for(let j=0;j<n;j++)e.window((j+.5)/n,y+1.05,bay*.58,1.85,'metal',.38);
+     const ratio=e.len>16?.73:.47;
+     for(let j=0;j<n;j++){
+      const t=(j+.5)/n;
+      e.window(t,y+1.20,bay*ratio,1.42,'metal',.26);
+      if(e.len>16)e.bar('stone',t,y+1.06,bay*ratio+.36,.13,.34,.14);
+     }
      e.bar('stone',.5,y+fh-.2,e.len,.10,.24,.10);
     }else if(id==='185936759'){
-     for(let j=0;j<n;j++){
-      const t=(j+.5)/n;e.window(t,y+1.05,bay*.58,1.85,'frame',.36);
-      e.bar('stone',t,y+2.98,bay*.64,.13,.48,.20);
+     // Brick returns at external corners, paired shallow lights and a shared head.
+     // Short angled returns remain masonry. No entrance is inferred from the photo.
+     if(e.len<5.5)continue;
+     const groups=Math.max(1,Math.floor((e.len-2)/7.8)),pitch=e.len/groups;
+     const w=Math.min(1.55,(pitch-2.2)/2),gap=.44;
+     for(let j=0;j<groups;j++){
+      const mid=(j+.5)/groups;
+      for(const side of [-1,1]){
+       const t=mid+side*(w+gap)/(2*e.len);
+       e.face('frame',t,y+.91,w+.13,1.99,.034);
+       e.face('glass',t,y+1.02,w,1.74,.048);
+       e.bar('frame',t,y+1.52,w,.065,.08,.058);
+      }
+      e.bar('stone',mid,y+2.91,2*w+gap+.25,.12,.18,.08);
      }
     }else if(id==='386889980'){
-     for(let j=0;j<n;j++)e.window((j+.5)/n,y+1.05,bay*.74,1.85,'frame',.52);
-     e.bar('stone',.5,y+fh-.32,e.len,.25,.5,.17);
+     // Seoul's public building map places two exterior-door symbols along the
+     // southeast wall of 140 proper. The combined outline also includes 140-1.
+     if(r===0){
+      const doors=(i===3 && b.id==='386889980')?[.2685,.7210]:[];
+      for(let j=0;j<n;j++){
+       const t=(j+.5)/n;
+       if(doors.some(d=>Math.abs(d-t)*e.len < 1.04+bay*.37))continue;
+       e.window(t,y+1.05,bay*.74,1.85,'frame',.52);
+      }
+      for(const t of doors){
+       // Existing glass and aluminum materials; nominal leaf/header dimensions.
+       e.face('frame',t,y+.025,2.06,2.48,.055);
+       for(const side of [-1,1]){
+        e.face('glass',t+side*.49/e.len,y+.13,.90,1.91,.074);
+        e.bar('metal',t+side*.12/e.len,y+.88,.035,.44,.075,.105);
+       }
+       e.face('glass',t,y+2.13,1.87,.24,.075);
+       e.bar('metal',t,y+2.49,2.16,.09,.16,.10);
+      }
+      e.bar('stone',.5,y+fh-.32,e.len,.25,.5,.17);
+      continue;
+     }
+     if(e.len<3)continue;
+     for(let j=0;j<n;j++){
+      const t=(j+.5)/n,w=bay*.66;
+      e.face('frame',t,y+1.02,w+.16,1.93,.035);
+      e.face('glass',t,y+1.12,w,1.72,.05);
+     }
     }else if(id==='297047243'){
      for(let j=0;j<n;j++)e.window((j+.5)/n,y+1.05,bay*.91,1.85,'metal',.28);
      e.bar('stone',.5,y+fh-.25,e.len,.13,.32,.12);
@@ -70,7 +131,7 @@ const Facades56=(()=>{
    e.bar('frame',.5,top-.38,e.len,.16,.28,.1);
    e.bar('stone',.5,top-.12,e.len,.25,.65,.20);
   }
-  return finish(top+.15);
+  return finish(roofTop+(id==='185936759'?.15:0));
  }
  function routes(world,nav){return [...ids].map(id=>{const a=nav.anchors[id],seen=new Set([a]),path=[world.points[a]];let at=a,length=0;while(length<14){const next=world.adj[at].filter(([i])=>!seen.has(i)).sort((a,b)=>a[1]-b[1])[0];if(!next)break;const[i,len]=next;seen.add(i);const prev=path.at(-1),end=world.points[i];if(length+len>18){const t=(18-length)/len;path.push([prev[0]+(end[0]-prev[0])*t,prev[1]+(end[1]-prev[1])*t]);break;}path.push(end);length+=len;at=i;}const coords=path.map(p=>p.slice(0,2)).reverse();return{zone:'local facade check',road:id,coords,startFeet:world.floorAt(...coords[0]),endFeet:world.floorAt(...coords.at(-1))};});}
  return{handles,build,routes};

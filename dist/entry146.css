@@ -1,0 +1,238 @@
+/* Keep the title controls together, including the two alternate entry paths. */
+#title105 #titleMenu146{position:relative;margin-left:auto}
+#title105 #titleMenu146 summary{display:flex;align-items:center;gap:6px;padding:0 15px;min-height:40px;color:#132947;background:#ffffffed;border-radius:24px;font-size:13px;font-weight:700;cursor:pointer;list-style:none}
+#title105 #titleMenu146 summary::-webkit-details-marker{display:none}
+#title105 #titleMenu146[open] summary svg{transform:rotate(180deg)}
+#title105 #titleMenu146 nav{position:absolute;inset:calc(100% + 5px) 0 auto auto;display:grid;gap:2px;width:172px;padding:6px;border-radius:16px;background:white;box-shadow:0 8px 32px #1a33502b}
+#title105 #titleMenu146 nav button{justify-content:start;gap:10px;font-size:14px;padding:0 12px}
+#title105 #titleHome105{padding-block:clamp(16px,4vh,60px)}
+#title105 #startForm{background:#fcfcfbfa;border-radius:24px;padding:21px}
+#title105 #startForm #chooseTitle{margin:0;text-align:left;justify-content:start;align-self:start;font-size:20px;line-height:34px;letter-spacing:-.045em}
+#title105 #startForm #closet143{top:19px;right:18px}
+#title105 #startForm .characterPicker{margin:6px auto 12px;display:grid;grid-template-columns:1fr;grid-template-rows:auto auto;justify-items:center;align-items:center;isolation:isolate}
+#title105 #startForm .modelStage{width:60%;height:clamp(104px,20svh,184px);grid-column:1;grid-row:1}
+#title105 #startForm .rotate-hint127{display:none}
+#title105 #startForm .cast-nav127{display:contents}
+#title105 #startForm .cast-nav127 button{grid-area:1/1;width:44px;height:44px;background:#eaf0f5;border-radius:50%;color:#193450}
+#title105 #startForm .cast-nav127 button[data-prev]{justify-self:start;margin-left:6%}
+#title105 #startForm .cast-nav127 button[data-next]{justify-self:end;margin-right:6%}
+#title105 #startForm .cast-nav127 output{grid-area:2/1;color:#132947;font-size:16px;line-height:24px}
+#title105 #startForm .entry-fields127{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;width:100%}
+#title105 #startForm .entry-fields127 label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#title105 #startForm .entry-fields127 :is(#nickname,#start){grid-column:1;grid-row:auto;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:48px;min-height:0;margin:0;padding:0 14px;border-radius:14px;line-height:1.3;font-size:16px;font-weight:700;letter-spacing:-.025em;box-shadow:none}
+#title105 #startForm .entry-fields127 #nickname{height:44px;font-weight:400;color:#142448;border-color:#d0d9e2}
+#title105 #startForm #nicknameError:empty{display:none}
+#title105 #startForm #nicknameError:not(:empty){grid-row:2;min-height:0;margin:0}
+#title105 #startForm button:focus-visible,#title105 #titleMenu146 summary:focus-visible{outline:3px solid #2876b5;outline-offset:1px}
+@media(max-width:680px) and (orientation:portrait){
+ #title105 .backdrop:after{background:linear-gradient(#d8edff 1%,#d8edffc7 17%,transparent 35%,#132b4330)}
+ #title105 #titleHome105{justify-content:space-between;align-items:center;padding:16px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));gap:12px}
+ #title105 #titleHome105 .welcome{display:flex;flex-direction:column;text-align:center;align-items:center}
+ #title105 #titleHome105 #campusTitle{font-size:clamp(22px,6.8vw,30px);line-height:1.18;color:#142848}
+ #title105 #titleHome105 #campusTitle span{display:block}
+ #title105 #titleHome105 .release-meta127{order:1;margin:7px 0 0;background:#fff9;color:#203851;font-size:10px}
+ #title105 #titleHome105 .release-meta127 #visitorCount127{border-color:#22496e4f}
+ #title105 #startForm .modelStage{height:clamp(88px,15.5svh,150px)}
+}
+@media(max-height:680px),(max-width:355px){
+ #title105 #startForm{padding:13px 15px}
+ #title105 #startForm #chooseTitle{font-size:17px}
+ #title105 #startForm #closet143{top:12px;right:13px}
+ #title105 #startForm .entry-fields127{gap:6px}
+ #title105 #startForm .entry-fields127 :is(#nickname,#start){height:42px;padding-inline:10px}
+ #title105 #startForm .characterPicker{margin:0 auto 5px}
+ #title105 #startForm .modelStage{height:clamp(70px,14svh,94px)}
+ #title105 #titleHome105{padding-block:7px;gap:6px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #title105:not(.typing127) #titleHome105{display:grid;grid-template-columns:minmax(0,1fr) min(60vw,495px);gap:12px;align-content:center;padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right))}
+ #title105 #titleHome105 #campusTitle{white-space:normal;font-size:clamp(16px,2.8vw,28px)}
+ #title105 #titleHome105 #campusTitle span{display:block}
+ #title105:not(.typing127) #startForm{display:grid;grid-template-columns:38% minmax(0,1fr);gap:6px 12px;max-width:none;padding:12px}
+ #title105 #startForm #chooseTitle{grid-column:1/-1;grid-row:auto;justify-self:start}
+ #title105 #startForm .characterPicker{grid-column:1;grid-row:auto;width:100%;margin:0}
+ #title105 #startForm .modelStage{width:100%;height:clamp(86px,30svh,145px)}
+ #title105 #startForm .cast-nav127 button{grid-row:2;width:34px;height:36px;margin:0}
+ #title105 #startForm .entry-fields127{grid-column:2;grid-row:auto}
+}
+#title105.typing127 #startForm :is(#closet143,.characterPicker,#chooseTitle){display:none}
+#nu-next .game[data-device][data-panel] nav.dock{grid-template-columns:repeat(4,minmax(0,1fr));max-width:354px}
+#nu-next .game[data-device] nav.dock [data-tool=chat]{display:none}
+#settings #chat146:not([hidden]){display:flex;align-items:center;gap:7px;padding:8px 10px;margin:8px 0 14px;width:100%;min-height:44px;border-radius:11px;border:1px solid #cdd9d8;background:#ecf1ef;color:#1e394c;font-size:14px}
+#settings #chat146 kbd{margin-left:auto;font:500 12px system-ui;color:#526576}
+@media(pointer:coarse){#settings #chat146 kbd{display:none}}
+/* The shared sheet shows either three destinations or the free-exploration profile. */
+#title105 #titleHome105 #startForm{
+ --ink:#11294d;--freshH:126px;--rowH:83px;
+ background:rgba(237,246,255,.47);backdrop-filter:blur(18px) saturate(1.18);-webkit-backdrop-filter:blur(18px) saturate(1.18);
+ border:1px solid #ffffff96;border-radius:28px;box-shadow:0 12px 40px #0c275524;
+ display:flex;flex-direction:column;align-items:stretch;padding:18px;gap:0
+}
+#title105 #startForm:not(.choosing146) :is(#modeBack146,#chooseTitle,#closet143,.characterPicker,#nickname,#nicknameError,#start,label[for=nickname]),
+#title105 #startForm.choosing146 :is(#tourStart144,#free146,#freshStart146){display:none!important}
+#title105 #startForm:not(.choosing146) .entry-fields127{display:flex;flex-direction:column;gap:15px}
+#title105 #titleHome105 #startForm.choosing146{background:#f5faffda;padding:20px;gap:12px}
+#title105 #startForm.choosing146 #modeBack146{display:grid;place-items:center;position:absolute;top:17px;left:16px;width:40px;height:40px;padding:0;border-radius:50%;background:#ffffffa6;color:#142b52;border:0;cursor:pointer}
+#title105 #startForm.choosing146 #chooseTitle{width:100%;display:block;text-align:center;font-size:19px;line-height:36px}
+#title105 #startForm.choosing146 #closet143{top:18px;right:16px}
+#title105 #startForm.choosing146 .characterPicker{width:100%;margin:0}
+#title105 #startForm.choosing146 .modelStage{height:clamp(115px,23svh,212px)}
+#title105 #startForm.choosing146 .cast-nav127 button{background:#fffd}
+#title105 #startForm.choosing146 #nickname{background:#fffe;border-color:#cfdaea}
+#title105 #startForm.choosing146 #start{background:#143b80;color:white;cursor:pointer}
+#title105 #startForm.choosing146 #start:hover{background:#194a9f}
+#title105 #startForm #photoInvite126{margin:0 0 10px;order:-1}
+#title105 #startForm.choosing146 #photoInvite126{order:0;margin:0}
+#title105 #startForm.choosing146 #nicknameError:not(:empty){grid-column:1;grid-row:2}
+@media(max-width:680px) and (orientation:portrait){
+ #title105 #titleHome105 #startForm{padding:15px;--freshH:clamp(96px,14svh,128px);--rowH:clamp(64px,9.1svh,80px)}
+ #title105 #titleHome105 #campusTitle{font-size:clamp(23px,7.3vw,33px);font-weight:850;letter-spacing:-.055em}
+ #title105 #titleHome105{padding-bottom:max(22px,env(safe-area-inset-bottom))}
+}
+@media(max-width:360px),(max-height:670px){
+ #title105 #titleHome105 #startForm{--freshH:90px;--rowH:62px;padding:12px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #title105:not(.typing127) #titleHome105{grid-template-columns:minmax(0,1fr) min(51vw,404px);align-content:safe center;gap:20px;padding-block:6px}
+ #title105 #titleHome105 #startForm{--freshH:clamp(74px,22svh,108px);--rowH:clamp(52px,16.6svh,78px);padding:13px;max-width:none;width:100%;border-radius:23px}
+ #title105 #startForm:not(.choosing146) .entry-fields127{gap:clamp(10px,3.6svh,17px)}
+ #title105:not(.typing127) #titleHome105 #startForm.choosing146{display:grid;grid-template-columns:42% minmax(0,1fr);gap:8px 12px;padding:14px}
+ #title105 #startForm.choosing146 #chooseTitle{grid-area:1/1/2/-1;justify-self:center;font-size:17px}
+ #title105 #startForm.choosing146 #modeBack146{left:12px;top:12px}
+ #title105 #startForm.choosing146 #closet143{top:14px;right:12px}
+ #title105 #startForm.choosing146 .modelStage{height:clamp(84px,29svh,140px)}
+ #title105 #startForm.choosing146 .characterPicker{grid-area:2/1}
+ #title105 #startForm.choosing146 .entry-fields127{grid-area:2/2}
+ #title105 #startForm.choosing146 #photoInvite126{grid-area:3/1/4/-1}
+ #title105 #startForm.choosing146 #nickname{padding-inline:7px}
+}
+@media(orientation:landscape) and (max-width:690px){
+ #title105:not(.typing127) #titleHome105{grid-template-columns:minmax(0,1fr) 55vw;gap:9px}
+ #title105 #startForm.choosing146 .cast-nav127 button{width:30px}
+ #title105 #startForm.choosing146 #chooseTitle{font-size:16px}
+}
+#title105.typing127 #titleHome105 #startForm.choosing146 :is(#chooseTitle,#modeBack146,#closet143,.characterPicker){display:none}
+#title105.typing127 #titleHome105 #startForm.choosing146 .entry-fields127{display:grid;grid-template-columns:1fr}
+
+
+@media(max-width:680px) and (orientation:portrait){
+ #title105 #titleHome105 .welcome{margin-top:clamp(20px,calc(15svh - 58px),92px)}
+ #title105 #titleHome105 #campusTitle{font-size:clamp(26px,8.65vw,40px);line-height:1.16;letter-spacing:-.055em;font-weight:850}
+ #title105 #titleHome105 .release-meta127{margin-top:12px}
+ #title105 #titleHome105:has(.choosing146) .welcome{margin-top:clamp(0px,calc(14svh - 92px),48px)}
+ #title105 .backdrop:after{background:linear-gradient(#d8edff 3%,#d8edffde 23%,transparent 46%,#132b4330)}
+}
+@media(max-height:690px) and (orientation:portrait){
+ #title105 #titleHome105:has(.choosing146) .welcome{margin-top:0}
+ #title105 #titleHome105:has(.choosing146) #campusTitle{font-size:23px}
+ #title105 #titleHome105 .release-meta127{margin-top:6px}
+}
+
+/* The first entry leads straight to the guide. The other two keep equal weight. */
+#title105 #startForm .entry-fields127 :is(#free146,#tourStart144,#freshStart146){
+ position:relative;display:flex;align-items:center;justify-content:flex-start;gap:13px;isolation:isolate;
+ overflow:hidden;width:100%;height:var(--rowH);min-height:0;margin:0;padding:0 16px;
+ background:#fffffff2;color:var(--ink);border:1px solid #fffe;border-radius:17px;text-align:left;
+ transition:background-color .16s,border-color .16s
+}
+#title105 .entry-fields127 button b{font-size:18px;line-height:1.25;font-weight:800;letter-spacing:-.04em}
+#title105 .entry-fields127 button small{
+ display:block;font-size:13px;line-height:1.35;color:#4e637f;letter-spacing:-.025em;font-weight:500;
+ white-space:nowrap;margin-top:3px
+}
+#title105 .entry-fields127 :is(#free146,#tourStart144)>svg{margin-left:auto;color:#6a809c;flex:none;width:18px;height:18px}
+#title105 .entry-fields127 :is(#free146,#tourStart144)>i{position:relative;display:grid;place-items:center;width:44px;height:44px;flex:none;background:#def5eb;color:#077a5b;border-radius:15px;overflow:hidden}
+#title105 .entry-fields127 #tourStart144>i{background:#d9ecfc}
+#title105 #tourStart144 .coach146{position:absolute;width:57px;height:auto;bottom:4px;right:-4px}
+#title105 #startForm .entry-fields127 #freshStart146{
+ color:white;background:linear-gradient(114deg,#0b367f 0%,#154ea9 58%,#3576cf);border:0;
+ height:var(--freshH);padding:0 20px;font-weight:650
+}
+#title105 #freshStart146 .freshHello152{display:flex;align-items:center;gap:5px;font-size:13px;letter-spacing:-.02em;color:#ffe58b;font-weight:700}
+#title105 #freshStart146 .freshHello152 i{display:flex}
+#title105 #freshStart146 .freshHello152 svg{width:18px;height:18px}
+#title105 #freshStart146 .freshLabel152{display:flex;align-items:center;gap:8px;font-size:26px;line-height:1.2;letter-spacing:-.055em;margin:5px 0}
+#title105 #freshStart146 small{font-size:14px;color:#f5faff;font-weight:550}
+#title105 #freshStart146 .freshArt152{
+ position:absolute;right:0;bottom:0;width:44%;height:100%;display:flex;justify-content:center;align-items:flex-end;
+ z-index:-1;pointer-events:none
+}
+#title105 #freshStart146 .freshArt152 svg{position:absolute;bottom:0;right:0;width:100%;height:100%;object-fit:contain}
+#title105 #freshStart146 .freshArt152 img{position:absolute;width:106%;min-width:0;max-width:none;height:128%;object-fit:contain;object-position:50% 0;top:1%;left:1%}
+#title105 #startForm .entry-fields127 :is(#free146,#tourStart144):hover{background:#f3f8ff;border-color:#80a9d6}
+#title105 #startForm #freshStart146:hover{filter:brightness(1.08)}
+#title105 #startForm #freshStart146:focus-visible{outline:3px solid #ffda70;outline-offset:-4px}
+#title105 #startForm .entry-fields127 button:active{filter:brightness(.97)}
+@media(max-width:360px),(max-height:690px){
+ #title105 #startForm .entry-fields127 :is(#free146,#tourStart144,#freshStart146){padding:0 12px;gap:10px}
+ #title105 #startForm .entry-fields127 :is(#free146,#tourStart144) b{font-size:16px}
+ #title105 .entry-fields127 button small,#title105 #freshStart146 small{font-size:12px;margin-top:2px}
+ #title105 .entry-fields127 :is(#free146,#tourStart144)>i{width:37px;height:37px;border-radius:12px}
+ #title105 #tourStart144 .coach146{width:48px}
+ #title105 #freshStart146 .freshLabel152{font-size:22px;margin:3px 0}
+ #title105 #freshStart146 .freshHello152{font-size:12px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #title105 #freshStart146 .freshHello152{display:none}
+ #title105 #freshStart146 .freshLabel152{margin:0 0 2px}
+}
+/* Keep the heading in the open sky on portrait screens. Wide screens
+   leave the middle of the campus photograph unobstructed. */
+@media(orientation:portrait) and (min-width:681px) and (max-width:900px){
+ #title105 .backdrop:after{background:linear-gradient(#d8edff 2%,#d8edffcf 18%,transparent 34%,#102d4629)}
+ #title105:not(.typing127) #titleHome105{display:flex;flex-direction:column;justify-content:space-between;gap:16px;padding:20px 30px max(44px,env(safe-area-inset-bottom))}
+ #title105:not(.typing127) #titleHome105 .welcome{display:flex;align-self:center;align-items:center;flex-direction:column;text-align:center;margin-top:clamp(0px,12svh - 98px,74px)}
+ #title105 #titleHome105 #campusTitle{font-size:clamp(36px,5.8vw,48px);color:#132b48;font-weight:800}
+ #title105 #titleHome105 .release-meta127{order:1;margin:13px 0 0;color:#132b48;background:#ffffffbd}
+ #title105 #titleHome105 .release-meta127 #visitorCount127{border-color:#22496e4f}
+ #title105 #titleHome105 #startForm{width:min(100%,435px)}
+}
+@media(orientation:landscape) and (min-width:1050px) and (min-height:691px){
+ #title105 #titleHome105{grid-template-columns:minmax(0,1fr) clamp(388px,32vw,470px)}
+ #title105 #titleHome105 #startForm:not(.choosing146){--freshH:clamp(130px,10.8vw,158px);--rowH:clamp(80px,6.25vw,96px);padding:20px}
+ #title105 .entry-fields127 button b{font-size:20px}
+ #title105 #freshStart146 .freshLabel152{font-size:clamp(27px,2.1vw,34px)}
+ #title105 #startForm .entry-fields127 #freshStart146{padding-left:24px}
+ #title105 #freshStart146 .freshHello152,#title105 .entry-fields127 button small{font-size:14px}
+ #title105 #freshStart146 small{font-size:15px}
+ #title105 header .logo{width:72px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #title105 .backdrop::before{z-index:3;height:98px;background:radial-gradient(ellipse 175px 90px at max(40px,env(safe-area-inset-left)) 8px,#e5f4ffed,transparent)}
+ #title105 #startForm .entry-fields127 #freshStart146{padding-left:16px}
+ #title105 #freshStart146 .freshArt152{right:-3%}
+}
+@media(orientation:portrait) and (max-width:680px){
+ #title105 .backdrop:after{background:linear-gradient(#d8edff 3%,#d8edffde 21%,transparent 40%,#132b4326)}
+ #title105 #titleHome105 .release-meta127{background:#ffffffe0}
+ #title105 #titleHome105:has(#photoInvite126) .welcome{margin-top:0}
+}
+/* Photo invitations add a fourth row. On a short landscape screen leave
+   room for the banner and keep all three actions within reach. */
+@media(orientation:landscape) and (max-height:460px){
+ #title105 #titleHome105 #startForm:has(#photoInvite126):not(.choosing146){
+  --freshH:clamp(49px,16svh,69px);--rowH:clamp(44px,13svh,58px);padding:8px
+ }
+ #title105 #startForm:has(#photoInvite126):not(.choosing146) .entry-fields127{gap:6px}
+ #title105 #startForm #photoInvite126{padding:7px 11px;margin-bottom:6px}
+ #title105 #startForm #photoInvite126 p{line-height:1.25}
+ #title105 #startForm:has(#photoInvite126) .freshLabel152{font-size:19px;margin-bottom:0}
+ #title105 #startForm:has(#photoInvite126) :is(#tourStart144,#free146) small{display:none}
+}
+
+/* Season and light are independent. Native radios keep arrow-key navigation. */
+#settings #campusAppearance158{display:grid;gap:9px;margin:0 0 12px;padding-bottom:14px;border-bottom:1px solid #dce6ee}
+#campusAppearance158 [role=radiogroup]{display:grid;grid-template-columns:minmax(58px,1fr) minmax(0,3fr);align-items:center;gap:8px}
+#campusAppearance158 strong{font-size:14px;font-weight:750;letter-spacing:-.03em;color:#253e5b}
+#campusAppearance158 [role=radiogroup]>div{display:flex;background:#eaf1f7;border-radius:13px;padding:3px;gap:3px}
+#settings #campusAppearance158 label{display:block;position:relative;flex:1;min-width:0;cursor:pointer;margin:0;padding:0;touch-action:manipulation}
+#settings #campusAppearance158 input{position:absolute;width:1px;height:1px;margin:0;opacity:0}
+#campusAppearance158 span{display:flex;min-height:38px;align-items:center;justify-content:center;gap:6px;border-radius:10px;font-size:14px;font-weight:700;color:#445f78}
+#campusAppearance158 input:checked+span{color:#fff;background:#204778;box-shadow:0 1px 4px #102f5026}
+#campusAppearance158 input:focus-visible+span{outline:2px solid #238ad2;outline-offset:2px}
+@media(hover:hover){#campusAppearance158 label:hover input:not(:checked)+span{background:#f9fbff}}
+
+body.playing.night158 #nu-next .gamehead .brand{filter:brightness(0) invert(1) drop-shadow(0 1px 3px #00173899)}
+body.playing.night158 #nu-next .gamehead .location{color:#fff;border-color:#ffffff5e;filter:drop-shadow(0 1px 2px #001736cf)}
+body.playing.night158 #nu-next .gamehead .location-overline{color:#d7e7ff}
+body.playing.night158 #nu-next .gamehead .current-place{-webkit-text-stroke:0}

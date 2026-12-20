@@ -1,1 +1,104 @@
 #explorer[hidden],#selection95[hidden],#information95[hidden]{display:none!important}#campusMapDialog #explorer{position:relative;inset:auto;transform:none;width:auto;max-width:none;margin:0 18px;padding:10px;max-height:34vh;overflow:auto;border:1px solid #d9e2ea;border-radius:12px;background:#fff}#explorer #results{max-height:22vh;overflow:auto;display:block}#explorer .result{display:block;width:100%;text-align:left;padding:10px;border:0;border-bottom:1px solid #eef1f4;background:#fff}#explorer .result span,#explorer .result strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#resultCount{font-size:12px}#capsule95{display:flex;gap:10px;align-items:center;background:#edf2f7;border-radius:14px;padding:13px 10px;margin:10px 0;color:#233e62}#capsule95>span{font-size:27px;color:#2676c7}#capsule95 strong{font-size:14px;display:block}#capsule95 small{display:block;font-size:11px;line-height:1.5;margin-top:4px}#guidance52Hint{display:none!important}#selection95,#information95{position:fixed;z-index:80;background:#fff;border:1px solid #dce3ec;border-radius:16px;box-shadow:0 8px 30px #13243a30;padding:18px;box-sizing:border-box;color:#23334b}#selection95{width:min(300px,calc(100vw - 16px))}#selection95 strong{display:block;padding-right:24px;margin-bottom:12px}#selection95 div{display:flex;gap:8px}#selection95 button:not(.close95){font-weight:700;padding:8px 12px;background:#edf3fb;color:#2266ac;border:0;border-radius:9px}.close95{position:absolute;right:8px;top:6px;border:0;background:transparent;font-size:22px;width:32px;height:32px}#information95{width:min(420px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto}#information95 h2{font-size:19px;padding-right:24px;margin:4px 0 14px}#information95 img{width:100%;height:220px;object-fit:contain;background:#eef3ee;border-radius:10px}#information95 p{font-size:14px;line-height:1.65;margin-bottom:0}@media(max-width:600px){#information95{width:min(320px,calc(100vw - 16px))}#information95 img{height:170px}}
+
+/* BUILD152 · use the same live route and pause controls in the explorer. */
+#nu-next .game[data-device] :is(.way152,.destination152){
+ border:1px solid #fff9;background:rgba(255,255,253,.97);border-radius:18px;
+ box-shadow:0 4px 14px #1632581b,0 1px 3px #10244916;color:#112f55;letter-spacing:-.025em;
+}
+#nu-next .game[data-device=portrait] :is(.way152,.destination152){top:calc(77px + env(safe-area-inset-top));left:14px;right:14px}
+#nu-next .game[data-device=pc]:is(.has-route,.has-arrival) :is(.way152,.destination152){width:358px}
+#nu-next .game[data-device=landscape]:is(.has-route,.has-arrival) :is(.way152,.destination152){
+ left:calc(276px + env(safe-area-inset-left));right:calc(72px + env(safe-area-inset-right));
+ width:min(352px,calc(100% - 348px - env(safe-area-inset-left) - env(safe-area-inset-right)));margin-inline:auto;transform:none
+}
+#nu-next .game .way152 .route-main{gap:8px;padding:9px 10px 8px}
+#nu-next .game .way152 .route-icon,#nu-next .game .destination152 .arrival-check{
+ flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:#174fad;color:white
+}
+#nu-next .game .way152 .route-icon svg{width:30px;height:30px}
+#nu-next .game .way152 .route-icon[data-dir=near]{background:#13755c}
+#nu-next .game .way152 .route-icon[data-dir=error]{background:#aa411c}
+#nu-next .game .way152 :is(.route-eyebrow,.route-name){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#nu-next .game .way152 :is(.route-lead152,.route-bottom152){display:flex;align-items:center;gap:7px;white-space:nowrap;line-height:1.3;min-width:0}
+#nu-next .game .way152 .route-lead152{font-variant-numeric:tabular-nums;justify-content:space-between}
+#nu-next .game .way152 .route-turn152{font-size:17px;font-weight:800;letter-spacing:-.045em}
+#nu-next .game .way152 .remaining152{font-size:13px;font-weight:700;color:#1553a0;letter-spacing:-.035em}
+#nu-next .game .way152 .route-bottom152{margin-top:4px;color:#395573;font-weight:600;font-size:13px}
+#nu-next .game .way152 .target152{overflow:hidden;text-overflow:ellipsis}
+#nu-next .game .way152 .mode152{font-size:11px;font-weight:750;border-radius:5px;background:#ffedb1;color:#5a4104;padding:1px 5px}
+#nu-next .game .way152:not([data-travel=auto]) .mode152{background:#e2ebf5;color:#385173}
+#nu-next .game[data-device] .way152 :is(.route-stop,.end152){
+ color:#193655;background:#ebf0f5;border:0;font-size:13px;min-height:44px;padding:0 10px;white-space:nowrap;flex:none;font-weight:720;letter-spacing:-.03em;cursor:pointer;border-radius:12px
+}
+#nu-next .game .way152[data-travel=paused] .route-stop{background:#123f78;color:white}
+#nu-next .game .way152[data-travel=error] .route-stop{display:none}
+#nu-next .game[data-device] .way152 .end152,#nu-next .game[data-device] .destination152 .arrival-close{
+ color:#385778;background:transparent;min-width:44px;height:44px;display:grid;padding:0;place-items:center;margin:0 -7px 0 -6px;border-radius:12px
+}
+#nu-next .game[data-device] .way152 .end152[hidden]{display:none}
+#nu-next .game .way152 .end152 svg,#nu-next .game .destination152 .arrival-close svg{width:18px;height:18px}
+#nu-next .game .way152 .route-track{height:4px;background:#dce7f2}
+#nu-next .game .way152 .route-progress{background:#2166c5}
+#nu-next .game .destination152{padding:10px;gap:9px}
+#nu-next .game .destination152>div{min-width:0;flex:1}
+#nu-next .game .destination152 .arrival-check{background:#d7f3e7;color:#126046;border-radius:50%}
+#nu-next .game .destination152 .arrival-check svg{width:25px;height:25px;stroke-width:2.8}
+#nu-next .game .destination152 small{font-weight:700;font-size:12px;color:#12604c;line-height:1.35;margin-bottom:3px;word-break:keep-all}
+#nu-next .game .destination152 .arrival-name{max-width:none;font-size:15px;line-height:1.35;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+#nu-next .game .destination152 .lifeAction146{min-height:42px;font-size:14px}
+#nu-next .game[data-device] .way152{container:route152 / inline-size}
+@container route152 (max-width:372px){
+ #nu-next .game .way152:has(.route-stop:not([hidden])) .route-main>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px}
+ #nu-next .game .way152:has(.route-stop:not([hidden])) .route-lead152{display:contents}
+ #nu-next .game .way152:has(.route-stop:not([hidden])) .route-turn152{grid-column:1/-1;line-height:1.3;font-size:16px}
+ #nu-next .game .way152:has(.route-stop:not([hidden])) .remaining152{grid-row:2;grid-column:2;align-self:center;font-size:12px}
+ #nu-next .game .way152:has(.route-stop:not([hidden])) .route-bottom152{grid-column:1;grid-row:2;margin:0;font-size:12px}
+ #nu-next .game .way152:has(.route-stop:not([hidden])) .mode152{display:none}
+}
+@container route152 (max-width:330px){
+ #nu-next .game .way152 .route-main{padding:8px;gap:6px}
+ #nu-next .game .way152 .route-icon{width:36px;height:40px;border-radius:11px}
+ #nu-next .game .way152 .route-icon svg{width:25px;height:25px}
+ #nu-next .game[data-device] .way152 .route-stop{padding:0 7px;font-size:12px}
+ #nu-next .game .way152 .route-turn152{font-size:16px}
+ #nu-next .game .way152 .remaining152{font-size:12px}
+}
+@container route152 (max-width:303px){
+ #nu-next .game .way152[data-travel=paused] .route-icon{display:none}
+ #nu-next .game .way152:has(.route-stop:not([hidden])) .route-turn152{font-size:15px}
+}
+@media(max-width:720px){
+ #nu-next .game[data-device=landscape]:is(.has-route,.has-arrival) .gamehead .location{display:none}
+ #nu-next .game[data-device=landscape]:is(.has-route,.has-arrival) :is(.way152,.destination152){
+  left:calc(115px + env(safe-area-inset-left));right:calc(72px + env(safe-area-inset-right));
+  width:min(336px,calc(100% - 187px - env(safe-area-inset-left) - env(safe-area-inset-right)))}
+}
+@media(min-width:601px) and (max-width:920px){
+ #nu-next .game[data-device=pc]:is(.has-route,.has-arrival) :is(.way152,.destination152){inset:calc(13px + env(safe-area-inset-top)) 76px auto auto;width:min(348px,calc(100% - 351px));transform:none}
+ #nu-next .game[data-device=pc].guidePinned146:is(.has-route,.has-arrival) :is(.way152,.destination152){inset:calc(13px + env(safe-area-inset-top)) 76px auto auto;width:min(348px,max(256px,calc(100% - 446px)));max-width:none;transform:none}
+}
+@media(max-height:440px){
+ #nu-next .game[data-device=landscape]:is(.has-route,.has-arrival) :is(.way152,.destination152){top:calc(10px + env(safe-area-inset-top))}
+ #nu-next .game[data-device=landscape] .destination152 .lifeAction146{min-height:40px;padding-block:5px}
+ #nu-next .game[data-device=landscape] .destination152{gap:6px;padding-block:7px}
+}
+
+/* Keep unrelated hints clear of a walking route on a small display. */
+@media(max-width:720px),(max-height:440px){
+ body:has(#nu-next:not([hidden]) .game.has-route[data-panel=none]) #socialBubbles127 .npc127{visibility:hidden}
+}
+@media(min-width:601px) and (max-width:720px){
+ #nu-next .game[data-device=pc]:is(.has-route,.has-arrival) .gamehead .location{max-width:140px}
+}
+@media(max-width:520px) and (orientation:landscape){
+ #nu-next .game[data-device=landscape]:is(.has-route,.has-arrival) .brand{width:58px}
+ #nu-next .game[data-device=landscape]:is(.has-route,.has-arrival) :is(.way152,.destination152){
+  left:calc(90px + env(safe-area-inset-left));width:calc(100% - 162px - env(safe-area-inset-left) - env(safe-area-inset-right))}
+}
+
+@media(min-width:921px) and (max-width:1110px){
+ #nu-next .game[data-device=pc].guidePinned146 :is(.way152,.destination152){left:calc(50% + 98px)}
+}
+@media(max-width:720px) and (orientation:landscape){
+ #nu-next .game[data-device=landscape].has-arrival .pin146{top:calc(96px + env(safe-area-inset-top))}
+}

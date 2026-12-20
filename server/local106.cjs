@@ -3,6 +3,8 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),
 const {selectNearby}=require('./interest110.cjs');
 const {beanbagInReach97}=require('../dist/leisure97.js');
 const Style125=require('../dist/character-style125.js');
+// Sol's outfit is part of the model. A stale wardrobe choice must not travel with it.
+const solStyle=Object.freeze({wear:'none',color:'navy'});
 const Sim=require('../dist/shuttle-simulation100.js'),Player=require('../dist/player-state.js'),anchors=require('../source-data/multiplayer106-anchors.json');
 function createCampusServer(options={}){
  const root=fs.realpathSync(options.staticRoot||path.resolve(__dirname,'../dist')),originTime=performance.now(),now=options.now||(()=>performance.now()-originTime),epoch=crypto.randomUUID(),sessions=new Map(),seats=new Map(),bySeat=new Map(anchors.seats.map(s=>[s.id,s])),bus=Sim.create(anchors.bus),limit=options.capacity||20,channelIds=options.channels||['01'],metrics={connections:0,messages:0,invalid:0,sentBytes:0,receivedBytes:0,ticks:0,maxTickMs:0,maxRecipients:0,skippedSends:0};
@@ -24,12 +26,14 @@ function createCampusServer(options={}){
  function busAt(distance){const a=anchors.bus.samples,n=a.length-1,t=Sim.mod(distance,bus.length)/bus.length*n,i=Math.floor(t),f=t-i;return a[i].map((v,k)=>v+(a[i+1][k]-v)*f)}
  function riderPose(s,t){if(!s.state?.bus)return;const v=bus.vehicle(t/1000,s.state.bus.index),q=busAt(v.distance),a=s.state.bus.offset,yaw=Math.atan2(q[3],q[4]);s.state.x=q[0]+Math.cos(yaw)*a[0]+Math.sin(yaw)*a[2];s.state.y=q[1]+a[1];s.state.z=q[2]-Math.sin(yaw)*a[0]+Math.cos(yaw)*a[2];s.state.yaw=yaw;}
  const finite=(v,min,max)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
- function stateValid(p){const [xmin,zmin,xmax,zmax]=anchors.bounds;return p&&Object.keys(p).every(k=>['x','y','z','yaw','name','character','action','moving','bus','style'].includes(k))&&finite(p.x,xmin-10,xmax+10)&&finite(p.z,zmin-10,zmax+10)&&finite(p.y,-100,3000)&&finite(p.yaw,-100,100)&&typeof p.name==='string'&&!Player.validate(p.name)&&['rio','baekhak','cat'].includes(p.character)&&(p.style===undefined||Style125.valid(p.style))&&['idle','walk','fly','jump','crouch','sit','wave','drink','read','sketch','water','picnic','look','mist','bell','stretch'].includes(p.action)&&typeof p.moving==='boolean'&&(p.bus===null||p.bus&&Number.isInteger(p.bus.index)&&p.bus.index>=0&&p.bus.index<6&&Array.isArray(p.bus.offset)&&p.bus.offset.length===3&&finite(p.bus.offset[0],-1.5,1.5)&&finite(p.bus.offset[1],0,4)&&finite(p.bus.offset[2],-5.5,5.5));}
+ function stateValid(p){const [xmin,zmin,xmax,zmax]=anchors.bounds;return p&&Object.keys(p).every(k=>['x','y','z','yaw','name','character','action','moving','bus','style'].includes(k))&&finite(p.x,xmin-10,xmax+10)&&finite(p.z,zmin-10,zmax+10)&&finite(p.y,-100,3000)&&finite(p.yaw,-100,100)&&typeof p.name==='string'&&!Player.validate(p.name)&&Style125.kinds.includes(p.character)&&(p.style===undefined||Style125.valid(p.style))&&['idle','walk','fly','jump','crouch','sit','wave','drink','read','sketch','water','picnic','look','mist','bell','stretch'].includes(p.action)&&typeof p.moving==='boolean'&&(p.bus===null||p.bus&&Number.isInteger(p.bus.index)&&p.bus.index>=0&&p.bus.index<6&&Array.isArray(p.bus.offset)&&p.bus.offset.length===3&&finite(p.bus.offset[0],-1.5,1.5)&&finite(p.bus.offset[1],0,4)&&finite(p.bus.offset[2],-5.5,5.5));}
  function update(s,p,first=false){const t=now();if(!stateValid(p)){metrics.invalid++;return false}if(!first&&s.state){const previous=s.state;if(p.bus&&!previous.bus){const v=bus.vehicle(t/1000,p.bus.index),stop=anchors.bus.stops.find(q=>q.id===v.stopId);if(!v.dwell||!stop||Math.hypot(previous.x-stop.approach.x,previous.z-stop.approach.z)>16||Math.abs(previous.y-.95-stop.approach.y)>2){send(s.ws,{type:'correct',state:previous,reason:'bus'});return false}}
   if(!p.bus&&previous.bus){const v=bus.vehicle(t/1000,previous.bus.index),stop=anchors.bus.stops.find(q=>q.id===v.stopId);if(!v.dwell||!stop||Math.hypot(p.x-stop.approach.x,p.z-stop.approach.z)>16||Math.abs(p.y-.95-stop.approach.y)>2){send(s.ws,{type:'correct',state:previous,reason:'alight'});return false}}
   if(!s.seat&&!p.bus&&!previous.bus){const dt=Math.min(2,Math.max(.05,(t-s.updated)/1000)),distance=Math.hypot(p.x-previous.x,p.y-previous.y,p.z-previous.z);if(distance>75*dt+3){metrics.invalid++;send(s.ws,{type:'correct',state:previous,reason:'movement'});return false}}
  }
- if(first&&p.bus)p={...p,bus:null,action:'idle'};s.state={...p,name:Player.nickname(p.name),seat:s.seat};if(s.seat){const a=bySeat.get(s.seat);Object.assign(s.state,{x:a.px,y:a.py,z:a.pz,yaw:a.angle,action:'sit',bus:null})}riderPose(s,t);s.updated=t;return true;}
+ if(first&&p.bus)p={...p,bus:null,action:'idle'};s.state={...p,name:Player.nickname(p.name),seat:s.seat};
+ if(p.character==='sol')s.state.style=solStyle;
+ if(s.seat){const a=bySeat.get(s.seat);Object.assign(s.state,{x:a.px,y:a.py,z:a.pz,yaw:a.angle,action:'sit',bus:null})}riderPose(s,t);s.updated=t;return true;}
  wss.on('connection',(ws,req)=>{metrics.connections++;let socialOwner=options.socialIdentity?.(req)||null;let owner=null,windowAt=now(),count=0;ws.alive=true;ws.on('pong',()=>ws.alive=true);const joinTimer=setTimeout(()=>{if(!owner)ws.close(1008,'join timeout')},5000);joinTimer.unref();
  ws.on('message',(raw,binary)=>{metrics.receivedBytes+=raw.length;metrics.messages++;const t=now();if(t-windowAt>=1000){windowAt=t;count=0}if(++count>40||binary){metrics.invalid++;return ws.close(1008,'message rate/type')}let m;try{m=JSON.parse(raw.toString())}catch{metrics.invalid++;return ws.close(1008,'invalid json')}
  if(!m||typeof m.type!=='string')return ws.close(1008,'invalid message');
@@ -76,7 +80,7 @@ function createCampusServer(options={}){
  });ws.on('close',()=>{clearTimeout(joinTimer);if(owner?.ws===ws)remove(owner)});ws.on('error',()=>{});
  });
  function snapshot(s,t,players,population,nearby){
-  if(!s.appearance125)players=players.map(p=>({...p,character:p.character==='cat'?'rio':p.character,style:undefined}));
+  if(!s.appearance125)players=players.map(p=>({...p,character:p.character==='baekhak'?'baekhak':'rio',style:undefined}));
   if(!s.compact)return send(s.ws,{type:'snapshot',time:t,channel:s.channel,population,capacity:limit,nearby,players});
   // Entries carry identity once. Frequent packets contain quantized poses only when changed.
   if(s.ws.bufferedAmount>65536){metrics.skippedSends++;return}

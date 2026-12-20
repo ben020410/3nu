@@ -31,7 +31,7 @@
 #title105 .app{border-radius:0;min-height:100dvh}#title105 header{position:relative;inset:auto;pointer-events:auto;z-index:1}#title105 nav{position:static;inset:auto}#title105 button{letter-spacing:normal}#title105 .landing{min-height:calc(100dvh - 84px)}#title105 .select{display:block;margin:0;text-align:left}#title105 .characterCards{display:grid;gap:10px;margin:0}#title105 .avatar{position:relative;display:block;text-align:center;margin:0;font-size:15px;font-weight:400;line-height:1.6;overflow:visible}#title105 .avatar:has(:checked){border:2px solid #17166a;background:#f0eff9;padding:9px 5px}#title105 .avatar:has(:checked) strong:after{content:' ✓'}#title105 .avatar input{position:absolute;opacity:0;width:1px;height:1px;padding:0}#title105 .portrait{width:100%;height:140px;overflow:visible;display:block}#title105 .portrait img{position:static;width:100%;height:132px;max-width:100%;object-fit:contain;mix-blend-mode:normal}#title105 .selectedMark{display:none}#title105 .avatar strong{line-height:1.6}#title105 #nickname{margin:0;font-size:15px;line-height:24px;padding:12px}#title105 #start{margin-top:17px;background:#216e97;border-radius:11px;padding:12px;font-size:15px;line-height:24px}#title105 #nicknameError{min-height:18px;margin:7px 0 0;line-height:19.2px;font-size:12px}#title105 .load{position:fixed;inset:0;min-height:100dvh;z-index:3}#title105 .load p{margin:15px 0}#title105 .loadLogo{height:auto}#title105 .load .plain{margin-top:24px;color:#122047;background:#fbfaf6}#title105 .status{gap:12px}#title105 .status strong{white-space:nowrap}#title105 .primary:disabled{opacity:.6;cursor:wait}#title105 .load.failed .track{display:none}#title105 .load.failed .plain{cursor:pointer}
 /* Broad, seamless contrast adjustment behind white welcome text, never a text panel. */
 #title105 .backdrop:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 90% 62% at 100% 5%,#102b4b66 0%,#102b4b20 58%,transparent 100%);pointer-events:none}
-body:not(.playing)>:not(#title105):not(script):not(style){visibility:hidden!important}body.playing #title105{display:none}body.review:not(.playing)>:not(#title105){visibility:visible!important}body.review #title105{display:none}
+body:not(.playing)>:not(#title105):not(#gateCard163):not(script):not(style){visibility:hidden!important}body.playing #title105{display:none}body.review:not(.playing)>:not(#title105){visibility:visible!important}body.review #title105{display:none}
 
 @media(max-width:650px){#title105 .landing{min-height:650px}#title105 header{gap:6px}#title105 nav{flex:1}#title105 .nav{padding:8px 4px}#title105 .welcome{align-self:center}#title105 .page{min-height:calc(100dvh - 84px)}}
 @media(prefers-reduced-motion:reduce){#title105 .backdrop img{animation:none;transition:none}#title105 .bar{transition:none}}
@@ -394,3 +394,43 @@ body:not(.playing)>:not(#title105):not(script):not(style){visibility:hidden!impo
  #title105 .releaseTopics127{grid-template-columns:1fr;margin-top:13px}
  #title105 .releaseTopics127>section{padding:12px 0}
 }
+
+/* Title wardrobe. The full-screen canvas stays unloaded until entry. */
+#title105 #startForm{position:relative}
+#title105 #closet143,#title105 #fitting143 button{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;font:inherit;letter-spacing:-.02em;cursor:pointer;margin:0;box-shadow:none;min-width:0;touch-action:manipulation}
+#title105 #closet143{position:absolute;z-index:2;right:16px;top:14px;gap:4px;background:#e7eeef;color:#19344a;font-size:13px;font-weight:700;border:none;border-radius:24px;padding:0 12px;width:auto;height:36px}
+#title105 #closet143 svg,#title105 #fitting143 svg{display:block;position:static;transform:none;margin:0}
+#title105 #fitting143{background:#fbfaf7;color:#162642;border:0;position:fixed;inset:0;padding:0;margin:auto;width:min(392px,94vw);max-width:94vw;max-height:94dvh;border-radius:26px;box-shadow:0 24px 80px #0c213939;overscroll-behavior:contain;overflow:auto}
+#fitting143::backdrop{background:rgb(11 28 46 / 54%)}
+#title105 #fitting143 .room143{display:grid;padding:20px 22px 22px;gap:10px}
+#title105 #fitting143 header{position:static;display:flex;align-items:center;justify-content:space-between;width:auto;padding:0;pointer-events:auto;inset:auto}
+#title105 #fitting143 h2{font-size:21px;line-height:1.3;margin:0;color:#172741;letter-spacing:-.04em}
+#title105 #fitting143 .close143{width:38px;height:38px;border-radius:50%;border:0;background:#edf0ef;color:#142744;padding:0}
+#title105 #fitting143 .modelStage{width:100%;height:clamp(136px,31dvh,256px);touch-action:none;container-type:size}
+#title105 #fitting143 .modelStage :is(img,canvas){height:min(100cqh,96cqw);max-width:100%;width:auto}
+#title105 #fitting143 .choices143{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#title105 #fitting143 .choices143 button{background:#fff;border:1px solid #dbe1e2;border-radius:13px;width:100%;height:44px;font-size:14px;font-weight:600;color:#283951;padding:0 2px}
+#title105 #fitting143 .choices143 button:first-child{grid-column:1/-1}
+#title105 #fitting143 .choices143 button[aria-pressed=true]{border-color:#213854;box-shadow:inset 0 0 0 1px #213854;background:#e6edf3;color:#112746;font-weight:800}
+#title105 #fitting143 p{font-size:12px;line-height:1.4;color:#526479;margin:12px 0;text-align:center}
+#title105 #fitting143 .apply143{width:100%;background:#162644;color:white;height:48px;border:0;border-radius:15px;font-weight:750;font-size:16px}
+#title105 #fitting143 button:disabled{opacity:.55}
+@media(max-width:680px){#title105 #closet143{top:10px;right:12px;padding:0 9px;height:34px;font-size:12px}}
+@media(orientation:landscape) and (max-height:540px){
+ #title105 #closet143{top:7px;right:10px;height:32px;padding:0 10px}
+ #title105 #fitting143{width:min(620px,93vw)}
+ #title105 #fitting143 .room143{grid-template-columns:38% 1fr;padding:12px 18px 16px;gap:4px 17px;align-items:center}
+ #title105 #fitting143 header{grid-column:1/-1}
+ #title105 #fitting143 .modelStage{height:min(55dvh,220px)}
+ #title105 #fitting143 .choices143 button{height:clamp(34px,10dvh,44px);font-size:13px}
+ #title105 #fitting143 p{margin:6px 0}
+ #title105 #fitting143 .apply143{height:41px}
+}
+
+#title105 #closet143[hidden]{display:none}
+#title105 #closet143:disabled{opacity:.5}
+#title105 #fitting143 button,#title105 #closet143{-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#title105 #fitting143 button:focus-visible,#title105 #closet143:focus-visible{outline:3px solid #34729c;outline-offset:2px}
+
+#title105 #gateWait163{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:linear-gradient(155deg,#d7ebff,#f9fafb);color:#102c54;font-weight:650}
+#title105 #gateWait163 button{border:0;border-radius:20px;color:white;background:#133e79;font:inherit;padding:10px 18px}

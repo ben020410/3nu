@@ -1,17 +1,14 @@
 'use strict';
 const {Problem,hash}=require('./community107.cjs');
 const DAY=86400000,KST=9*3600000;
-// Separate from the optional visit archive policy: chat bodies expire after 30 days.
+// Chat history has no expiry and is independent of visit retention.
 function createSocial127(store,now=Date.now){
- const {db,environment}=store;
+ const {db}=store;
  db.exec(`CREATE TABLE IF NOT EXISTS chat127(id INTEGER PRIMARY KEY AUTOINCREMENT,owner TEXT NOT NULL,at INTEGER NOT NULL,name TEXT NOT NULL,channel TEXT NOT NULL,body TEXT NOT NULL,fingerprint TEXT NOT NULL);
  CREATE INDEX IF NOT EXISTS chat127_owner_time ON chat127(owner,at);
  CREATE INDEX IF NOT EXISTS chat127_time ON chat127(at);`);
- let cleaned=-Infinity;
- function cleanup(){if(now()-cleaned<60000)return;db.prepare('DELETE FROM chat127 WHERE at<?').run(now()-30*DAY);cleaned=now()}
- cleanup();const timer=setInterval(cleanup,60000);timer.unref();
  function accept(owner,name,channel,value){
-  cleanup();if(!owner)throw new Problem(401,'연결을 새로 열고 다시 시도해 주세요.');
+  if(!owner)throw new Problem(401,'연결을 새로 열고 다시 시도해 주세요.');
   store.rate(owner,'chat-attempt127',12,10000);
   if(typeof value!=='string'||/[\p{Cc}\p{Cf}\p{Cs}]/u.test(value))throw new Problem(400,'줄바꿈이나 제어문자 없이 입력해 주세요.');
   const body=value.normalize('NFC').trim();if(!body||[...body].length>120)throw new Problem(400,'1~120자로 입력해 주세요.');
@@ -22,8 +19,12 @@ function createSocial127(store,now=Date.now){
   const id=Number(db.prepare('INSERT INTO chat127(owner,at,name,channel,body,fingerprint) VALUES(?,?,?,?,?,?)').run(owner,t,name,channel,body,fp).lastInsertRowid);
   return{id,at:t,name,channel,body};
  }
- function list(before=Number.MAX_SAFE_INTEGER){cleanup();if(!Number.isSafeInteger(before)||before<1)throw new Problem(400,'잘못된 페이지');const rows=db.prepare('SELECT id,at,name,channel,body FROM chat127 WHERE id<? AND at>=? ORDER BY id DESC LIMIT 51').all(before,now()-30*DAY);return{items:rows.slice(0,50),next:rows.length>50?rows[49].id:null,retentionDays:30}}
- return{accept,list,close:()=>clearInterval(timer)};
+ function list(before=Number.MAX_SAFE_INTEGER){
+  if(!Number.isSafeInteger(before)||before<1)throw new Problem(400,'잘못된 페이지');
+  const rows=db.prepare('SELECT id,at,name,channel,body FROM chat127 WHERE id<? ORDER BY id DESC LIMIT 51').all(before);
+  return {items:rows.slice(0,50),next:rows.length>50?rows[49].id:null,retentionDays:null};
+ }
+ return {accept,list};
 }
 // Backfill only the raw range whose identities still exist. Never add daily uniques.
 // The separate anonymous ledger survives raw retention; no name/IP/body is stored.

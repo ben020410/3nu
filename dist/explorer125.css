@@ -149,12 +149,9 @@ body.explorer125.photo125-open #buildingLabels,body.explorer125.photo125-open #p
 /* Set up the touch HUD around the map, thumb controls and readable place sheets. */
 #nu-next .game:not([data-device=pc]) .gamehead {
   right:auto; width:max-content; max-width:calc(100% - 96px - env(safe-area-inset-left) - env(safe-area-inset-right));
-  gap:12px; isolation:isolate;
+  gap:12px;
 }
-#nu-next .game:not([data-device=pc]) .gamehead::before {
-  content:''; position:absolute; inset:-22px -30px -15px -30px; z-index:-1; pointer-events:none;
-  background:radial-gradient(ellipse at 48% 45%,rgb(249 251 247 / 88%) 0%,rgb(249 251 247 / 65%) 38%,transparent 73%);
-}
+#nu-next .game:not([data-device=pc]) .brand { filter:none; }
 #nu-next .game:not([data-device=pc]) .location {
   display:inline-flex; align-items:center; justify-content:flex-start; gap:5px; min-width:44px; min-height:44px;
   max-width:min(47vw,208px); padding:0 3px; border:0; border-radius:6px; color:#102743;
@@ -162,7 +159,11 @@ body.explorer125.photo125-open #buildingLabels,body.explorer125.photo125-open #p
 #nu-next .game:not([data-device=pc]) .location > svg { display:block; flex:none; width:16px; height:16px; }
 #nu-next .game:not([data-device=pc]) .location-overline { display:none; }
 
-#nu-next .game:not([data-device=pc]) .current-place { font-size: 15px; line-height: 1.3; }
+#nu-next .game:not([data-device=pc]) .current-place {
+  font-size: 15px; line-height: 1.3;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 1.5px rgb(255 255 255 / 72%);
+}
 #nu-next .game:not([data-device=pc]) .dock button { min-height: 44px; gap: 3px; font-size: 12px; line-height: 1.25; }
 #nu-next .game:not([data-device=pc]) .camera-reset { font-size: 13px; min-height: 44px; padding-inline: 12px; }
 #nu-next .game:not([data-device=pc]) .flight-toggle125 { min-width: 62px; }
@@ -442,3 +443,34 @@ body button[data-centered-icon][hidden]{display:none!important}
 /* The introductory guide owns the full play area; the dock returns on dismissal. */
 #nu-next .game[data-device][data-panel=help] nav.dock{display:none}
 #nu-next .game[data-device][data-panel=help] .help-sheet{bottom:0}
+
+#nu-next .options-grid.cast-options154{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#nu-next .cast-options154 .option{min-width:0;padding-inline:2px}
+#nu-next .wardrobe[data-cast=sol] .wardrobe-tabs{grid-template-columns:1fr}
+/* Keep each character and the apply action separate on short phones. */
+#nu-next .game[data-device=portrait] .wardrobe-main{min-height:min-content}
+#nu-next .game[data-device=portrait] .wardrobe-editor,
+#nu-next .game[data-device=portrait] .wardrobe-foot{flex-shrink:0}
+@media(max-height:690px){
+ #nu-next .game[data-device=portrait] .wardrobe .avatar-stage{min-height:146px;grid-template-rows:minmax(0,1fr) 33px 32px}
+ #nu-next .game[data-device=portrait] .wardrobe-tabs{margin-bottom:7px}
+ #nu-next .game[data-device=portrait] .wardrobe-tabs button{padding-block:5px 8px}
+ #nu-next .game[data-device=portrait] .editor-content:has(.cast-options154){height:auto}
+ #nu-next .game[data-device=portrait] .cast-options154 .option{height:76px;gap:1px}
+ #nu-next .game[data-device=portrait] .cast-options154 .option>img{height:44px}
+ #nu-next .game[data-device=portrait] .wardrobe-foot{margin-top:5px;padding-top:7px;gap:6px}
+}
+#nu-next .options-grid.wardrobe141{gap:6px}
+#nu-next .wardrobe141 .option{height:44px;font-size:13px;font-weight:650;white-space:nowrap;padding:3px;border-radius:11px}
+#nu-next .wardrobe141 .option[aria-pressed=true]{color:white;background:var(--nu-ink)}
+#nu-next .wardrobe141 .option[aria-pressed=true]:after{content:none}
+#nu-next .swatches.accessory141{gap:9px;padding:7px 0 0}
+#nu-next .accessory141 .swatch{width:38px;height:38px}
+#nu-next .game[data-device=landscape][data-panel=wardrobe] nav.dock{display:none}
+#nu-next .game[data-device=landscape][data-panel=wardrobe] .wardrobe.product-sheet{bottom:max(8px,env(safe-area-inset-bottom));padding-block:8px}
+#nu-next .game[data-device=landscape] .wardrobe .avatar-stage{grid-template-rows:minmax(0,1fr) 32px 32px}
+@media(max-height:350px){#nu-next .game[data-device=landscape] .wardrobe141 .option{height:37px}}
+
+#nu-next .place-topline .shop-list145{margin-left:auto;margin-right:14px;border:0;border-radius:14px;background:#edf2f9;color:#203e69;font:inherit;font-size:12px;font-weight:700;padding:6px 11px;line-height:1.25;white-space:nowrap}
+#nu-next .place-topline .shop-list145[aria-pressed=true]{background:#203e69;color:#fff}
+#nu-next .search-results125 button[data-shop] strong{color:var(--nu-ink);word-break:keep-all}

@@ -13,7 +13,9 @@ function prepare(data,nav){const s=nav.library17;if(!nav.acro39||s.revision39)re
  }
  const borders=[...[36.82,61.18,69.82,94.18].map(a=>[a,[[122,0],[114,.74],[108,.74],[100,1.48],[94,1.48],[88,2.2]]]),...[-3.18,15.18].map(a=>[a,[[112,0],[98,1.6],[88,1.6],[73,4.45]]])];
  for(const [a,nodes]of borders)for(let i=1;i<nodes.length;i++){const[d0,y0]=nodes[i-1],[d1,y1]=nodes[i],p=[pt(a-.12,d0),pt(a+.12,d0),pt(a+.12,d1),pt(a-.12,d1)],from=pt(a,d0),to=pt(a,d1),id='acro39-border-'+a+'-'+i;s.surfaces.push({id,p,lo:y0+.18,hi:y1+.18,from,to,steps:0,owner:'structure'});s.groundSolids.push({id,p,lo:y0-.04,hi:y1+.18,slope35:{from,to,lo:y0+.18,hi:y1+.18}});}
- c.trees=[[28,111,4.8],[28,95,5.4],[101,113,5.2],[101,96,4.6],[-7,84,4.8],[-7,102,4.2]];
+ c.trees=[[28,111,4.8],[28,95,5.4],[101,113,5.2],[101,96,4.6],[-7,84,4.8],[-7,102,4.2],
+  // Median of the two central flights, as seen from SNU Library panorama 9016.
+  [65.5,114.5,6.3],[65.5,103.5,6.8],[65.5,92.5,6.1]];
  for(const [i,[a,d,h]]of c.trees.entries()){const p=pt(a,d),y=ground(s,...p)-s.base,r=.22;s.groundSolids.push({id:'acro39-tree-'+i,p:[pt(a-r,d-r),pt(a+r,d-r),pt(a+r,d+r),pt(a-r,d+r)],lo:y,hi:y+h});}
 }
 function ground(s,x,z){if(s?.finish43){const h=(typeof require==='function'?require('./finish43.js'):globalThis.Finish43).height({finish43:s.finish43},x,z);if(h!==null)return h;}if(!s?.acro39)return null;const [a,d]=local(s,x,z);for(const p of s.acro39.grid.get(Math.floor(x/8)+','+Math.floor(z/8))||[])if(inside(x,z,p.outer)&&!(p.holes||[]).some(h=>inside(x,z,h))){const c=p.plane39;return s.base+a*c[0]+d*c[1]+c[2];}return null;}
@@ -29,10 +31,6 @@ function finish({B,scene,spec:s,point,slab,bar,box,shell,add,mats}){
  for(const a of[36.82,61.18,69.82,94.18])border(a,C);for(const a of[-3.18,15.18])border(a,D);
  // Recessed front doors stay within the existing glass envelope and canopy.
  for(const a of[60.5,63,65.5,68,70.5])bar('acro39-entry-frame',point(a,69.16),point(a+.07,69.16),2.2,3,.1,mats.frame,'148286730');bar('acro39-entry-transom',point(60.5,69.16),point(70.57,69.16),4.7,.07,.1,mats.frame,'148286730');
- // Shared low-poly foliage geometry: a few specimen trees and open groundcover, off walkways.
- const leafMat=new B.StandardMaterial('acro39-leaves',scene);leafMat.diffuseColor=B.Color3.FromHexString('#789262');leafMat.specularColor=B.Color3.Black();const trunkMat=new B.StandardMaterial('acro39-bark',scene);trunkMat.diffuseColor=B.Color3.FromHexString('#857968');trunkMat.specularColor=B.Color3.Black();const leaf=B.MeshBuilder.CreateIcoSphere('acro39-tree-canopies',{radius:1,subdivisions:2,flat:false},scene),trunk=B.MeshBuilder.CreateCylinder('acro39-trunks',{height:1,diameter:1,tessellation:6},scene),shrubs=B.MeshBuilder.CreateIcoSphere('acro39-groundcover',{radius:1,subdivisions:1,flat:false},scene);leaf.material=shrubs.material=leafMat;trunk.material=trunkMat;const ls=[],ts=[],ss=[],V=(...x)=>new B.Vector3(...x),matrix=(arr,x,y,z,sx,sy,sz)=>arr.push(...B.Matrix.Compose(V(sx,sy,sz),B.Quaternion.Identity(),V(x,y,z)).toArray());
- for(const[a,d,h]of s.acro39.trees){const[x,z]=point(a,d),y=ground(s,x,z);matrix(ts,x,y+h*.44,z,.25,h*.88,.25);for(let j=0;j<3;j++){const k=j*2.1;matrix(ls,x+Math.cos(k)*.65,y+h*.76+j*.25,z+Math.sin(k)*.65,h*.28,h*.30,h*.27);}}
- for(const[a,d,count]of[[64,116,7],[67,104,6],[64,93,6],[25,105,9],[31,91,5],[103,107,8],[99,89,6],[-7,93,5]])for(let j=0;j<count;j++){const aa=a+Math.sin(j*2.4)*1.1,dd=d+Math.cos(j*2.4)*1.7,[x,z]=point(aa,dd),y=ground(s,x,z),h=.3+(j%3)*.08;matrix(ss,x,y+h*.7,z,h*1.5,h,h*1.35);}
- for(const[m,a]of[[leaf,ls],[trunk,ts],[shrubs,ss]]){m.thinInstanceSetBuffer('matrix',new Float32Array(a),16,true);m.isPickable=false;m.receiveShadows=true;m.freezeWorldMatrix();}
+ // Branches and foliage are built from s.acro39.trees by CoreDetails144.
 }
 return{prepare,ground,local,materials,material,finish};});

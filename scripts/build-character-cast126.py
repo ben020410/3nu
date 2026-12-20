@@ -139,4 +139,10 @@ def bake(name):
     print(name,len(skeleton),base,len(allindices)//3,len(blob),flush=True)
 if __name__=='__main__':
     DEST.mkdir(parents=True,exist_ok=True)
-    for name in sys.argv[1:] or IDS:bake(name)
+    # Keep the old resident rig generator, but never overwrite the approved player meshes.
+    import subprocess
+    requested=sys.argv[1:] or IDS
+    players=[name for name in requested if name.split('-')[0] in IDS[:3]]
+    if players:subprocess.run([sys.executable,str(ROOT/'source-data/wardrobe141/bake.py'),*players],check=True)
+    for name in requested:
+        if name not in players:bake(name)

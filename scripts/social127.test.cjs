@@ -5,20 +5,31 @@ const temporary=()=>fs.mkdtempSync(path.join(os.tmpdir(),'3nu-social127-'));
 const presence={tab:'tab12700',visible:true,kind:'enter',name:'방문자'};
 function credentials(directory){const salt=crypto.randomBytes(32).toString('hex'),password='local-test-only';fs.writeFileSync(path.join(directory,'private.json'),JSON.stringify({salt,passwordHash:crypto.scryptSync(password,salt,64).toString('hex'),secret:crypto.randomBytes(32).toString('hex')}));return password}
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
-test('chat validates text; reconnect/restart cannot bypass repeat/rate limits; logs expire and page at 50',()=>{
+test('chat validates text; reconnect/restart cannot bypass repeat/rate limits; history survives restart without expiry and pages at 50',()=>{
  const directory=temporary();let t=Date.now(),store=openCommunity(path.join(directory,'community.sqlite'),{now:()=>t,environment:'test'}),chat=createSocial127(store,()=>t);
  try{
   for(const body of['',' ','x'.repeat(121),'line\nnext','\u200b','\ud800'])assert.throws(()=>chat.accept('invalid','name','01',body),e=>e.status===400);
   const msg=chat.accept('a','이름','01',' <img src=x onerror=alert(1)> ');assert.equal(msg.body,'<img src=x onerror=alert(1)>');assert.equal(chat.list().items.length,1);
   assert.throws(()=>chat.accept('a','다른이름','02','<img src=x onerror=alert(1)>'),e=>e.status===429);
-  assert.throws(()=>chat.accept('a','이름','01','다른 말'),e=>e.status===429);chat.close();store.close();
+  assert.throws(()=>chat.accept('a','이름','01','다른 말'),e=>e.status===429);store.close();
   store=openCommunity(path.join(directory,'community.sqlite'),{now:()=>t,environment:'test'});chat=createSocial127(store,()=>t);
   assert.throws(()=>chat.accept('a','이름','01','다른 말'),e=>e.status===429);t+=3000;
   chat.accept('a','이름','01','다른 말');for(let i=0;i<3;i++){t+=2100;chat.accept('a','이름','01','추가 '+i)}t+=2100;assert.throws(()=>chat.accept('a','이름','01','여섯번째'),e=>e.status===429);
   for(let i=0;i<53;i++)chat.accept('owner'+i,'검증','01','page '+i);
   const one=chat.list(),two=chat.list(one.next);assert.equal(one.items.length,50);assert.equal(two.items.length,8);assert(!one.items.some(a=>two.items.some(b=>a.id===b.id)));assert(!JSON.stringify(one).includes('owner'));assert.throws(()=>chat.list(NaN));
-  t+=31*DAY;assert.equal(chat.list().items.length,0);chat.accept('a','이름','01','다른 말');assert.equal(chat.list().items.length,1);
- }finally{chat.close();store.close();fs.rmSync(directory,{recursive:true,force:true})}
+  t+=31*DAY;
+  assert.deepEqual(chat.list().items,one.items);
+  store.close();
+  t+=365*DAY;
+  store=openCommunity(path.join(directory,'community.sqlite'),{now:()=>t,environment:'test'});
+  chat=createSocial127(store,()=>t);
+  const latest=chat.accept('a','이름','01','다른 말');
+  const first=chat.list(),last=chat.list(first.next);
+  assert.equal(first.retentionDays,null);
+  assert.deepEqual({...first.items[0]},latest);
+  assert.deepEqual([...first.items.slice(1),...last.items],[...one.items,...two.items]);
+  assert.equal(last.next,null);
+ }finally{store.close();fs.rmSync(directory,{recursive:true,force:true})}
 });
 test('public distinct ledger backfills raw history, excludes test title, survives retention/restart, and isolates environments',()=>{
  const dir=temporary(),file=path.join(dir,'community.sqlite');let t=Date.UTC(2026,10,16),s=openCommunity(file,{now:()=>t,environment:'test'});let log=createVisitLog(s,()=>t);

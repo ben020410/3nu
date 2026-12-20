@@ -1,0 +1,73 @@
+/* Shown only by the two postcard links. No changes to normal game controls. */
+#gateCard163[open]{
+ --ink:#102c54;--paper:#fffefa;border-radius:0;
+ inset:0;margin:0;width:100vw;max-width:none;height:100dvh;max-height:none;
+ border:0;color:var(--ink);overflow:auto;overscroll-behavior:contain;
+ background:radial-gradient(ellipse at 10% 0%,#d7ebff 0,transparent 54%),linear-gradient(155deg,#f1f8ff,#f9fafb 78%);
+ padding:max(12px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));
+ font:500 16px/1.4 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;letter-spacing:-.035em;
+}
+#gateCard163 *{box-sizing:border-box}
+#gateCard163 [hidden]{display:none!important}
+#gateCard163::backdrop{background:#f3f8ff}
+#gateCard163 .g163wrap{max-width:952px;margin:auto;min-height:100%;display:flex;flex-direction:column}
+#gateCard163 button{margin:0;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;touch-action:manipulation;min-height:42px;
+ font:inherit;font-weight:680;letter-spacing:-.035em;color:inherit;border:0;padding:0 10px;background:none;box-shadow:none;border-radius:12px}
+#gateCard163 button:active:not(:disabled){filter:brightness(.93)}
+#gateCard163 button:focus-visible,#gateCard163 input:focus-visible{outline:3px solid #3377c9;outline-offset:2px}
+#gateCard163 button:disabled{opacity:.6;cursor:wait}
+#gateCard163 .g163bar{display:flex;align-items:center;justify-content:space-between}
+#gateCard163 .g163bar button{font-size:14px;color:#365579;gap:1px;padding:0 0 0 10px}
+#gateCard163 .g163bar svg{width:16px}
+#gateCard163 .g163body{margin:auto 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,370px);gap:7%;align-items:center;padding:20px 0 55px}
+#gateCard163 .g163paper{position:relative;justify-self:center;width:min(100%,56dvh);aspect-ratio:4/5;background:var(--paper);box-shadow:0 20px 36px -14px #284d7931,0 2px 5px #203a5514;transform:rotate(-2.2deg)}
+#gateCard163 #g163Print{display:block;width:100%;height:auto;user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default}
+#gateCard163 #g163Load{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:22px;text-align:center;font-size:14px;word-break:keep-all}
+#gateCard163 .g163tools{min-width:0;display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+#gateCard163 h1{outline:0;font-size:clamp(23px,3.18vw,34px);line-height:1.2;font-weight:820;letter-spacing:-.052em;margin:0;color:var(--ink)}
+#gateCard163 .g163toggle{display:flex;gap:2px;background:#dde9f5;padding:3px;border-radius:40px;justify-self:start}
+#gateCard163 .g163toggle button{min-height:37px;width:80px;color:#4c6682;font-size:15px;border-radius:38px}
+#gateCard163 .g163toggle button[aria-pressed=true]{color:#163f7d;background:#fff;box-shadow:0 1px 4px #25436019}
+#gateCard163 .g163write{display:grid;grid-template-columns:1fr auto;gap:8px;font-size:15px;font-weight:690;align-items:center}
+#gateCard163 #g163Count{color:#5a7190;font-size:13px;font-weight:520;font-variant-numeric:tabular-nums}
+#gateCard163 #g163Text{min-width:0;grid-column:1/-1;width:100%;height:49px;padding:0 14px;border:1px solid #c8d5e6;background:white;color:#183253;border-radius:13px;font:500 17px/1.4 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;letter-spacing:-.025em;-webkit-user-select:text;user-select:text}
+#gateCard163 .g163buttons{display:flex;gap:9px}
+#gateCard163 .g163buttons button{flex:1;min-height:51px;background:#153f83;color:white;border-radius:15px;font-size:16px}
+#gateCard163 .g163buttons #g163Save:has(+button:not([hidden])){background:#def;color:#143e77}
+#gateCard163 #g163Note{font-size:13px;color:#465f7f;margin:-12px 0 0;text-align:center}
+#gateCard163 #g163Note:empty{display:none}
+#gateCard163 #g163Walk{font-size:16px;color:#194e92;min-height:46px}
+@media (max-width:740px) and (orientation:portrait),(max-width:550px){
+ #gateCard163 .g163wrap{max-width:440px}
+ #gateCard163 .g163body{padding:4px 0 0;grid-template-columns:1fr;gap:clamp(13px,2.7dvh,28px)}
+ #gateCard163 .g163bar img{width:65px}
+ #gateCard163 .g163paper{width:min(92%,max(185px,calc(80dvh - 291px)));transform:rotate(-1.65deg)}
+ #gateCard163 .g163tools{gap:14px;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+ #gateCard163 .g163tools>*:nth-child(n+3){grid-column:1/-1}
+ #gateCard163 h1{font-size:clamp(17px,5.5vw,23px);word-break:keep-all}
+ #gateCard163 .g163toggle button{min-height:35px;width:clamp(47px,15.5vw,68px);gap:4px;font-size:14px;padding:0}
+ #gateCard163 .g163toggle svg{width:17px}
+ #gateCard163 #g163Note{margin:0 0 -5px}
+ #gateCard163 #g163Walk{min-height:42px;margin-top:-7px}
+}
+@media (max-height:700px){
+ #gateCard163 .g163body{gap:14px;padding:6px 0 0}
+ #gateCard163 .g163tools{gap:10px}
+ #gateCard163 .g163write{gap:4px}
+ #gateCard163 #g163Text,#gateCard163 .g163buttons button{height:44px;min-height:44px}
+ #gateCard163 #g163Note{margin:0}
+}
+@media (orientation:landscape) and (max-height:530px) and (min-width:551px){
+ #gateCard163[open]{padding-top:3px;padding-bottom:6px}
+ #gateCard163 .g163body{grid-template-columns:1fr minmax(290px,46%);padding:0;gap:5%}
+ #gateCard163 .g163paper{width:min(100%,62dvh)}
+ #gateCard163 .g163tools{gap:8px}
+ #gateCard163 h1{font-size:21px}
+ #gateCard163 #g163Walk{min-height:36px}
+ #gateCard163 .g163toggle button{min-height:32px}
+}
+
+#gateCard163.g163keyboard[open]{height:var(--g163room,100dvh);padding-block:6px}
+#gateCard163.g163keyboard .g163body{gap:10px;padding-block:6px}
+#gateCard163.g163keyboard .g163paper{width:min(72%,max(112px,calc((var(--g163room) - 270px)*.78)))}
+#gateCard163.g163keyboard .g163tools{gap:9px}

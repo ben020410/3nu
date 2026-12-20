@@ -1,1 +1,65 @@
 #photo97{max-height:calc(100dvh - 32px);overflow:auto;width:min(850px,calc(100vw - 32px))}#photo97 #photoImage97{max-height:50dvh;object-fit:contain}#photoEditor103{padding:12px 0;border-top:1px solid #dce3de;display:grid;grid-template-columns:1fr 1.5fr;gap:10px;font-size:13px}#photoEditor103 label{display:flex;align-items:center;gap:8px;min-width:0}#photoEditor103 select,#photoEditor103 input[type=text],#photoCaption103{min-width:0;flex:1;padding:8px;border:1px solid #ccd6d3;border-radius:6px;background:#fffdf6;color:#243e48;font:inherit}#photoEditor103 .photoChecks103{display:flex;align-items:center;gap:12px;flex-wrap:wrap}#photoEditor103 input[type=checkbox]{width:16px;height:16px;accent-color:#162751}#photoReset103{justify-self:end;border:1px solid #ccd6d3;border-radius:7px;background:none;color:#456;padding:7px 12px;font:inherit}#interaction103{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);z-index:30;border:1px solid #d4dfdf;background:#fafbf5;color:#173b4c;border-radius:12px;padding:12px 20px;font:700 14px system-ui}#interaction103[hidden]{display:none}.capturing97 #interaction103{visibility:hidden!important}@media(max-width:600px){#photoEditor103{grid-template-columns:1fr}#photoEditor103 .photoChecks103{gap:10px}#photo97 #photoImage97{max-height:34dvh}#interaction103{bottom:95px;max-width:85vw;white-space:nowrap;font-size:12px}}
+
+/* Gate souvenir. Keep the shutter result and saving controls together on small screens. */
+#photo97.gate151[open]{
+ width:min(895px,calc(100vw - 32px));padding:22px 24px 20px;border:none;border-radius:24px;
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,.86fr);gap:12px 24px;
+ background:#faf9f5;color:#14294a;align-content:start;align-content:safe center;align-items:center;
+ grid-template-areas:"head head" "pic edit" "pic foot" "pic privacy" "pic link" "pic status";
+}
+#photo97.gate151 header{grid-area:head;margin:0 0 3px}
+#photo97.gate151 header small{display:none}
+#photo97.gate151 h2{margin:0;font-size:21px;letter-spacing:-.045em}
+#photo97.gate151 #closePhoto97{background:#e9eef3;border:none;border-radius:50%;height:40px;width:40px;padding:0;display:grid;place-items:center}
+#photo97.gate151 #photoImage97{grid-area:pic;max-height:min(66dvh,526px);height:auto;width:auto;max-width:100%;justify-self:center;border-radius:2px;box-shadow:0 3px 16px #1127461c}
+#photo97.gate151 #photoEditor103{grid-area:edit;grid-template-columns:1fr;gap:13px;padding:0;border:none;align-self:end;font-weight:600}
+#photo97.gate151 #photoEditor103 :is(select,#photoCaption103){font:500 16px/1.3 system-ui,sans-serif;background:#fff;border-radius:9px;padding:9px;box-sizing:border-box;color:#162e4b}
+#photo97.gate151 #photoEditor103>label:first-of-type{display:grid;grid-template-columns:72px 1fr}
+#photo97.gate151 #photoEditor103>label:last-of-type{display:grid;grid-template-columns:72px 1fr;grid-row:2}
+#photo97.gate151 .photoChecks103{justify-content:space-between;gap:7px}
+#photo97.gate151 .photoChecks103 label{gap:5px;min-height:32px}
+#photo97.gate151 .photoChecks103 input{margin:0}
+#photo97.gate151 #photoReset103{padding:4px 2px;background:transparent;color:#315c89;font-size:13px;border:none;text-decoration:underline;text-underline-offset:3px}
+#photo97.gate151 footer{grid-area:foot;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0;align-self:start}
+#photo97.gate151 footer button{font-size:14px;font-weight:700;min-height:43px;letter-spacing:-.02em;white-space:normal;border-radius:12px;padding:9px}
+#photo97.gate151 #save97{grid-area:1/1;background:#153c79;color:white;border:0}
+#photo97.gate151 #share97{grid-area:1/2;background:#e4edf9!important;color:#163f72!important;border:0}
+#photo97.gate151 #photoLink126{grid-area:2/1/3/3;color:#213a51;background:white;border:1px solid #d8dfe7;margin:0}
+#photo97.gate151 #photoPrivacy126{grid-area:privacy;margin:0;text-align:center;color:#576779;font-size:12px;line-height:1.36}
+#photo97.gate151 #photoLinkBox126{grid-area:link;min-width:0;margin:0}
+#photo97.gate151 #photoStatus97{grid-area:status;margin:0;min-height:0;text-align:center}
+#photo97.gate151 #photoStatus97:empty{display:none}
+@media(max-width:735px) and (orientation:portrait){
+ #photo97.gate151[open]{grid-template-columns:minmax(0,1fr);width:min(436px,calc(100vw - 22px));padding:14px 18px;gap:9px;grid-template-areas:"head" "pic" "edit" "foot" "privacy" "link" "status";align-content:start}
+ #photo97.gate151 #photoImage97{max-height:clamp(196px,calc(100dvh - 442px),420px);margin:0 auto 6px}
+ #photo97.gate151 #photoEditor103{gap:5px}
+ #photo97.gate151 #photoEditor103>label{font-size:13px}
+ #photo97.gate151 #photoEditor103>label:first-of-type,#photo97.gate151 #photoEditor103>label:last-of-type{grid-template-columns:59px 1fr}
+ #photo97.gate151 #photoEditor103 :is(select,#photoCaption103){padding:7px}
+}
+@media(orientation:landscape) and (max-height:550px){
+ #photo97.gate151[open]{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);width:min(768px,calc(100vw - 32px));padding:10px 18px;gap:5px 19px;align-content:start;grid-template-areas:"pic head" "pic edit" "pic foot" "pic privacy" "pic link" "pic status"}
+ #photo97.gate151 h2{font-size:18px}
+ #photo97.gate151 #closePhoto97{width:32px;height:32px}
+ #photo97.gate151 #photoImage97{max-height:calc(100dvh - 68px);align-self:start}
+ #photo97.gate151 #photoEditor103{gap:4px;font-size:12px}
+ #photo97.gate151 #photoEditor103 :is(select,#photoCaption103){padding:6px}
+ #photo97.gate151 footer{gap:5px}
+ #photo97.gate151 footer button{min-height:36px;padding:6px}
+}
+@media(orientation:portrait) and (max-height:650px){
+ #photo97.gate151[open]{gap:5px;padding:10px 15px}
+ #photo97.gate151 #photoImage97{max-height:clamp(136px,calc(100dvh - 402px),232px);margin-bottom:1px}
+ #photo97.gate151 #photoEditor103{gap:3px}
+ #photo97.gate151 footer{gap:5px}
+ #photo97.gate151 footer button{min-height:38px;padding:7px}
+}
+@media(orientation:landscape) and (max-height:374px){
+ #photo97.gate151[open]{grid-template-areas:"pic head" "pic edit" "pic foot" "privacy foot" "link link" "status status";gap:4px 14px;padding:8px 14px}
+ #photo97.gate151 #photoImage97{max-height:calc(100dvh - 109px)}
+ #photo97.gate151 #photoPrivacy126{align-self:start;font-size:11px}
+ #photo97.gate151 #photoEditor103{gap:2px}
+ #photo97.gate151 #photoEditor103 :is(select,#photoCaption103){padding:4px}
+ #photo97.gate151 .photoChecks103 label{min-height:26px}
+ #photo97.gate151 footer{gap:4px}
+}

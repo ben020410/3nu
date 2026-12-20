@@ -2,9 +2,9 @@
    One mesh and one atlas per appearance, one animated draw per visible character. */
 'use strict';
 const CampusCast126 = (() => {
-  const species = {baekhak:'jaha', rio:'dongdong', cat:'seolgi'};
+  const species = {baekhak:'jaha', rio:'dongdong', cat:'seolgi', sol:'sol'};
   const coats = {cheese:'bori', tuxedo:'galpi', calico:'dahong', tabby:'dinga', black:'tani', cream:'ohu'};
-  const labels = {baekhak:'자하 · 백학',rio:'동동 · 오리',cat:'설기 · 고양이'};
+  const labels = {baekhak:'자하 · 백학',rio:'동동 · 오리',cat:'설기 · 고양이',sol:'솔이 · 다람쥐'};
   const files = new Map(), scenes = new WeakMap();
   const vertex = `
     precision highp float;
@@ -58,7 +58,7 @@ const CampusCast126 = (() => {
   async function read(id){
     const compressed=typeof DecompressionStream==='function';
     const url='assets/cast126/'+id+(compressed?'.packed.bin':'.bin');
-    const res=await fetch(url);
+    const res=await fetch(url+(id==='sol'?'?v=154b':'?v=141'));
     if(!res.ok)throw Error('Character unavailable: '+id);
     let bytes=await res.arrayBuffer();
     if(compressed&&new Uint8Array(bytes)[0]===31)bytes=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
@@ -82,7 +82,7 @@ const CampusCast126 = (() => {
     template.isPickable=false;template.metadata={renderRole99:'actor'};template.setEnabled(false);
     const buffers=new B.VertexData();buffers.positions=data.pos;buffers.normals=data.norm;buffers.uvs=data.uv;buffers.indices=data.indices;buffers.applyToMesh(template);
     template.setVerticesData('part',data.part,false,2);template.setVerticesData('shapePos',data.delta,false,3);template.setVerticesData('shapeNormal',data.dn,false,3);
-    const texture=new B.Texture('assets/cast126/'+id+'.webp',scene,false,false,B.Texture.TRILINEAR_SAMPLINGMODE);
+    const texture=new B.Texture('assets/cast126/'+id+'.webp?v='+(id==='sol'?'154b':'141'),scene,false,false,B.Texture.TRILINEAR_SAMPLINGMODE);
     texture.wrapU=texture.wrapV=B.Texture.CLAMP_ADDRESSMODE;
     const shared={template,texture,data};bank.set(id,shared);return shared;
   }
@@ -100,6 +100,7 @@ const CampusCast126 = (() => {
     const names=new Map(data.joints.map(([name],i)=>[name,nodes[i]]));
     const world=nodes.map(()=>B.Matrix.Identity());
     data.joints.forEach(([,par],i)=>{nodes[i].parent=par<0?parent:nodes[par];nodes[i].rotationQuaternion=B.Quaternion.Identity();});
+    const idleTurn=B.Quaternion.Identity();
     let previous='',disposed=false,frame=-1;const get=name=>names.get(name);
     function restore(){
       for(let i=0;i<nodes.length;i++){const [, ,t,q,s]=data.joints[i],n=nodes[i];n.position.set(...t);n.rotationQuaternion.set(...q);n.scaling.set(...s);}
@@ -118,12 +119,13 @@ const CampusCast126 = (() => {
     });
     const leg = side=>get('Foot pivot '+side)||get('Leg '+side);
     const arm = side=>get('Mitten pivot '+side)||get('Folded wing pivot '+side);
-    function pose(clip,time,post='',gesture=''){
+    function pose(clip,time,post='',gesture='',lookYaw=0){
       if(disposed)return;
       // The walking loop interpolates at render frequency. Distant residents are already throttled by the campus.
+      const idle143=gesture==='idle143';
       const key=clip+'/'+post+'/'+gesture;
       // Rest and held poses have no time-varying tracks. Keep the current joint palette.
-      if(key===previous&&(time===frame||!data.clips[clip]))return;
+      if(gesture!=='tourLook144'&&gesture!=='read'&&key===previous&&(time===frame||(!idle143&&!data.clips[clip])))return;
       restore();previous=key;frame=time;
       const anim=data.clips[clip];
       if(anim){const [duration,tracks]=anim,phase=(time%duration+duration)%duration/duration;
@@ -134,14 +136,80 @@ const CampusCast126 = (() => {
           else (prop==='t'?nodes[j].position:nodes[j].scaling).set(mix(0),mix(1),mix(2));
         }
       }
-      const body=get('Body motion'),head=get('Head'),isBird=id==='jaha'||id==='dongdong';
+      const body=get('Body motion'),head=get('Head'),isBird=/^(jaha|dongdong)(-|$)/.test(id);
       if(post==='seat'||post==='crouch'){
-        const seated=post==='seat',short=id!=='jaha';body.position.y-=seated?(short?.14:.29):(short?.10:.20);
+        const seated=post==='seat',short=!/^jaha(-|$)/.test(id);body.position.y-=seated?(short?.14:.29):(short?.10:.20);
         for(const side of [-1,1]){const foot=leg(side);foot.position.z+=seated?.12:.035;foot.position.y+=seated?.13:(short?.095:.17);B.Quaternion.RotationYawPitchRollToRef(0,seated?-1.08:.76,0,foot.rotationQuaternion);}
       }else if(post==='jump'){
         for(const side of [-1,1]){const foot=leg(side);foot.position.y+=.055;B.Quaternion.RotationYawPitchRollToRef(0,.32,0,foot.rotationQuaternion);}
       }
-      if(gesture&&gesture!=='wave'){
+      // The reading bench, coffee seat and picnic mat place the player 63 cm
+      // above their upper face. Fit the visible hips to that plane in local
+      // rig units. Leave the collision capsule, bus, beanbags and spawn alone.
+      if(post==='seat'&&(gesture==='read'||gesture==='drink'||gesture==='picnic')){
+        const duck=id.startsWith('dongdong'),crane=id.startsWith('jaha');
+        body.position.y-=crane?.16:duck?.104:.071;
+        body.position.z+=crane?.14:duck?.175:.141;
+        const tail=get('Tail');
+        if(tail){
+          if(isBird)B.Quaternion.RotationYawPitchRollToRef(0,duck?.86:.46,0,tail.rotationQuaternion);
+          else B.Quaternion.RotationYawPitchRollToRef(id==='sol'?-.86:.8,0,0,tail.rotationQuaternion);
+        }
+      }
+      if(gesture==='portrait151'){
+        // Keep the lifted paw or wing outside the face for the still picture.
+        if(id==='sol'){
+          B.Quaternion.RotationYawPitchRollToRef(.58,-.72,-1.99,arm(-1).rotationQuaternion);
+          B.Quaternion.RotationYawPitchRollToRef(.135,-.02,.10,idleTurn);
+        }else{
+          B.Quaternion.RotationYawPitchRollToRef(-.17,-.26,1.92,arm(1).rotationQuaternion);
+          B.Quaternion.RotationYawPitchRollToRef(.015,-.028,-.105,idleTurn);
+        }
+        head.rotationQuaternion.multiplyInPlace(idleTurn);
+      }else if(gesture==='tourWave144'&&/^jaha(-|$)/.test(id)){
+        // Only the guide instance requests this gesture. The next pose restores the bind transform.
+        const wave=Math.max(0,Math.min(1,time/.38,(3.17-time)/.51));
+        const a=wave*wave*(3-2*wave),beat=Math.sin(7.1*time-.75);
+        B.Quaternion.RotationYawPitchRollToRef(-.19*a,-.32*a,a*(2.14+.396*beat),arm(1).rotationQuaternion);
+        B.Quaternion.RotationYawPitchRollToRef(.014*a,-.035*a,-.105*a,idleTurn);
+        head.rotationQuaternion.multiplyInPlace(idleTurn);
+      }else if(gesture==='tourLook144'){
+        B.Quaternion.RotationYawPitchRollToRef(lookYaw,-.035+.019*Math.sin(time*1.9),.055*Math.sin(lookYaw),idleTurn);
+        head.rotationQuaternion.multiplyInPlace(idleTurn);
+      }else if(gesture==='read'){
+        // Support the two edges of the spread with the paws or folded wings.
+        const duck=id.startsWith('dongdong'),beat=(time%4.25)/4.25;
+        const turn=Math.max(0,1-Math.abs((beat-.78)/.096));
+        for(const side of [-1,1]){
+          B.Quaternion.RotationYawPitchRollToRef(
+            (isBird?(duck?-.43:-.17):.02)*side,
+            (isBird?(duck?-1.53:-1.58):-.615)-(side===1?.075:0)*turn,
+            (isBird?.20:.12)*side,arm(side).rotationQuaternion);
+        }
+        const glance=.042*Math.sin(time*3.65)-.038*turn;
+        B.Quaternion.RotationYawPitchRollToRef(glance,(isBird?.32:.255)+.018*Math.sin(time*2.12),.018,head.rotationQuaternion);
+        shape[1]=Math.max(0,1-Math.abs((beat-.47)/.028))**2;
+      }else if(gesture==='drink'||gesture==='picnic'){
+        const duck=id.startsWith('dongdong');
+        for(const side of [-1,1]){
+          const yaw=isBird?(duck?-.68:-.45):-.54;
+          B.Quaternion.RotationYawPitchRollToRef(
+            side*yaw,isBird?-1.65:-.93,side*(isBird?.04:-.236),arm(side).rotationQuaternion);
+        }
+        B.Quaternion.RotationYawPitchRollToRef(0,.173,0,head.rotationQuaternion);
+      }else if(idle143){
+        // Add a glance to the original head pose, preserving the cat's tilted rest pose.
+        const cat=!isBird, duck=id.startsWith('dongdong'), cycle=cat?10.8:duck?9.4:12.3;
+        const u=(time-1.6)%cycle;
+        const pulse=(start,span)=>u>start&&u<start+span?Math.sin(Math.PI*(u-start)/span)**2:0;
+        const glance=pulse(1.4,2.7), back=pulse(4.15,1.85);
+        const yaw=(cat?-.34:duck?.31:.39)*(glance-.58*back);
+        const tilt=(cat?.14:duck?-.09:.06)*glance;
+        const pitch=(duck?.105:-.065)*back-.045*glance;
+        B.Quaternion.RotationYawPitchRollToRef(yaw,pitch,tilt,idleTurn);
+        head.rotationQuaternion.multiplyInPlace(idleTurn);
+        shape[1]=Math.max(pulse(.46,.21),pulse(4.02,.2),pulse(7.55,.22));
+      }else if(gesture&&gesture!=='wave'){
         const held=['read','sketch','drink','water','picnic','look','mist','bell'].includes(gesture),stretch=gesture==='stretch';
         if(held||stretch){
           for(const side of [-1,1]){const a=arm(side);
@@ -171,5 +239,5 @@ const CampusCast126 = (() => {
     };
     actor.reset(options);return actor;
   }
-  return {species,coats,labels,prepare,model,resident};
+  return {species,coats,labels,prepare,model,resident,ready:id=>!!files.get(id)?.data};
 })();

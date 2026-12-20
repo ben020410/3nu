@@ -13,3 +13,15 @@ test('route validation rejects an obstacle, NaN and empty coordinates',()=>{
  assert.equal(C.checkWalk(world,[[0,0,NaN]]).ok,false);assert.equal(C.checkWalk(world,[]).ok,false);
 });
 test('walk validation traverses actual points and keeps feet height',()=>{const r=C.checkWalk(world,[[0,0,1],[1,0,1],[1,2,1]]);assert.equal(r.ok,true);assert.ok(Math.abs(r.distance-3)<.1);assert.equal(r.end[2],1);});
+test('a repeated sideways slide stops without exhausting the entire path budget',()=>{
+ let calls=0;const wall={...world,move:p=>{calls++;return{...p,z:p.z+.08,distance:.08};}};
+ const r=C.checkWalk(wall,[[0,0,1],[3,0,1]]);
+ assert.equal(r.reason,'blocked-segment');assert.ok(calls<40);
+});
+test('an invalid motion sample cannot validate a route',()=>{
+ for(const field of ['x','y','z','distance']){
+  const invalid={...world,move:p=>({...p,distance:.12,[field]:NaN})};
+  assert.equal(C.checkWalk(invalid,[[0,0,1],[1,0,1]]).ok,false,field);
+ }
+ assert.equal(C.checkWalk({...world,move:()=>null},[[0,0,1],[1,0,1]]).ok,false);
+});

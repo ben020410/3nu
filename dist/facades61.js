@@ -32,7 +32,9 @@ const Facades61=(()=>{
   const doosan=id==='238937058',edu=id==='238937145',hum=id==='167609164',college=id==='193893591',cafe=id==='167983986',wall=(doosan||cafe)?'redbrick':'stone';
   const rows=s.rows,fh=h/rows;
   slab(p,base,top,wall);slab(p,top,top+.13,'roof');
+  const replaced149=Exteriors149.build(B,scene,b,datum,h);
   for(let i=0;i<p.length;i++){
+   if(replaced149?.has(i))continue;
    const e=edge(i);if(e.len<2)continue;e.face(wall,.5,datum,e.len,h,.015);
    const n=Math.max(1,Math.round(e.len/s.windowSpacing)),bay=e.len/n;
    if(doosan&&e.len<7){e.bar('dark',.5,top-.1,e.len,.12,.3,.1);continue;}

@@ -7,25 +7,16 @@
 
 SNU 3D Campus Explorer
 
-서울대학교 관악캠퍼스를 직접 찾기 어려운 사람도 정문광장에서 출발해 건물과 길을 둘러볼 수 있도록 만든 웹 기반 3D 캠퍼스 익스플로러입니다.
+정문광장에서 출발해 관악캠퍼스의 길과 건물을 둘러보는 웹 기반 3D 캠퍼스입니다.<br>
+서울대에 처음 오는 사람도 방문 전에 목적지까지 가는 길을 익힐 수 있습니다.
 
-지상·비행 이동, 건물 검색과 길안내, 순환셔틀, 상호작용, 사진 촬영과 멀티플레이어를 제공합니다.
+**[3NU 시작하기 ↗](https://3nu.vercel.app/)** &nbsp; · &nbsp; [주요 기능](#주요-기능) &nbsp; · &nbsp; [캐릭터와 의상](#캐릭터와-의상) &nbsp; · &nbsp; [기술 구성](#기술-구성) &nbsp; · &nbsp; [설계와 검증](#설계와-검증) &nbsp; · &nbsp; [로컬 실행](#로컬-실행)
 
-<br>
+<img src="docs/assets/readme/pc-title.jpg" width="100%" alt="정문 너머로 내려다본 관악캠퍼스와 새내기 안내, 캠퍼스 투어, 자유롭게 둘러보기 메뉴">
 
-[플레이](https://3nu.vercel.app/) &nbsp; · &nbsp; [기능](#주요-기능) &nbsp; · &nbsp; [기술](#기술-구성) &nbsp; · &nbsp; [설계와 검증](#설계와-검증) &nbsp; · &nbsp; [제작 과정](#제작-과정과-역할) &nbsp; · &nbsp; [실행](#로컬-실행)
-
-<br>
-
-<img src="dist/assets/title105/lawn.jpg" width="100%" alt="넓은 잔디광장과 스누베어, 빈백이 있는 3NU 캠퍼스 전경">
-
-<sub>브라우저 속 실시간 3D 캠퍼스 · 서울대학교 관악캠퍼스를 배경으로 한 비공식 프로젝트</sub>
+<sub>PC · 모바일 브라우저 지원　 ⁄　 로그인 없이 이용 가능　 ⁄　 서울대학교 비공식 프로젝트</sub>
 
 </div>
-
-<p align="center"><sub>프로토타입 개발 · 2026.11.11–2026.11.16</sub></p>
-
-<br>
 
 ## 초기와 현재
 
@@ -45,70 +36,46 @@ SNU 3D Campus Explorer
 
 ## 주요 기능
 
-<p align="center">
-<img src="dist/assets/title105/guide-map.jpg" width="48%" alt="캠퍼스 지도와 길안내">
-&nbsp;
-<img src="dist/assets/title105/guide-shuttle.jpg" width="48%" alt="순환셔틀 탑승과 정류장 안내">
-</p>
+### 자하와 함께하는 캠퍼스 투어
 
-**지도와 길안내**<br>
-건물 이름·동 번호로 검색하고, 건물 소개와 목적지까지의 경로를 확인합니다. 전체 지도와 미니맵에는 캠퍼스 구역을 표시합니다.
-
-**순환셔틀**<br>
-6대의 버스가 14개 정류장을 순환합니다. 도착 시간 확인, 대기 후 자동 탑승, 다음 정류장 하차 예약을 지원합니다.
-
-<br>
+백학 자하가 정문광장에서 여행을 시작합니다. 2층 버스에 올라 캠퍼스를 한 바퀴 도는 동안, 차창 밖으로 보이는 건물에 얽힌 이야기를 들려줍니다.
 
 <p align="center">
-<img src="dist/assets/title105/guide-interaction.jpg" width="48%" alt="캠퍼스에서 캐릭터 상호작용">
-&nbsp;
-<img src="dist/assets/title105/guide-photo.jpg" width="48%" alt="사진 촬영과 프레임 편집">
+<img src="docs/assets/readme/pc-tour.jpg" width="49%" alt="눈 내린 정문광장에서 인사하는 자하">
+<img src="docs/assets/readme/pc-tour-next.jpg" width="49%" alt="2층 버스에서 본 캠퍼스와 건물 전경을 함께 보여주는 투어">
 </p>
 
-**NPC와 상호작용**<br>
-고양이 NPC와 10개 상호작용 지점을 배치했습니다. 잔디광장의 빈백에 앉거나 캠퍼스 곳곳의 활동을 이용할 수 있습니다.
+### 솔이와 찾아가는 우리 단과대
 
-**사진 촬영과 편집**<br>
-UI를 제외한 화면을 촬영하고 프레임과 문구를 더합니다. 이미지 저장과 지원 환경에서의 공유 기능을 제공합니다.
-
-**로그인 없는 멀티플레이어**<br>
-캐릭터를 골라 입장하면 가까운 사용자와 이동·동작을 공유합니다. 닉네임은 선택 사항입니다. 지도·카메라·설정은 각자 조작합니다.
-
-<br>
-
-## 캐릭터
-
-### 플레이어
+새내기 안내에서 단과대나 건물 번호를 검색하면 다람쥐 솔이와 함께 목적지까지 갈 수 있습니다. 같은 길도 낮과 밤, 눈이 쌓인 날의 풍경을 바꿔 가며 둘러볼 수 있습니다.
 
 <p align="center">
-<img src="dist/assets/title125/baekhak.webp" width="23%" alt="자하 · 백학">
-<img src="dist/assets/title125/rio.webp" width="23%" alt="동동 · 오리">
-<img src="dist/assets/title125/cat.webp" width="23%" alt="설기 · 고양이">
+<img src="docs/assets/readme/mobile-classic.jpg" width="24%" alt="낮의 정문광장에서 출발하는 솔이">
+<img src="docs/assets/readme/mobile-sol.jpg" width="24%" alt="새내기 안내에서 단과대와 건물 검색">
+<img src="docs/assets/readme/touch-ig-301-arrival.png" width="24%" alt="공과대학 301동 앞에 도착한 솔이">
+<img src="docs/assets/readme/mobile-night.jpg" width="24%" alt="눈이 쌓인 밤의 정문광장">
 </p>
 
-<p align="center"><strong>자하</strong> · 백학 &nbsp; / &nbsp; <strong>동동</strong> · 오리 &nbsp; / &nbsp; <strong>설기</strong> · 고양이</p>
+**자유 탐방** · 걸어서 골목을 따라가거나 하늘에서 캠퍼스를 내려다볼 수 있습니다. 순환셔틀 정류장에서는 도착 시간을 확인하고 탑승과 하차를 예약할 수 있습니다.
 
-세 캐릭터 모두 두 발로 걷고 날 수 있습니다. 탐방 중 메뉴에서 캐릭터를 바꾸고, 비니와 스카프의 색을 고를 수 있습니다.
+**함께 찍는 사진** · 같은 공간에 접속한 친구와 만나 기념사진을 찍을 수 있습니다. 조작 버튼이 빠진 사진에 프레임과 문구를 더해 저장할 수 있습니다.
 
-### 캠퍼스 고양이
+## 캐릭터와 의상
 
-<p align="center">
-<img src="dist/assets/cats107/cheese.png" width="23%" alt="보리 · 청록색 가방을 멘 치즈 고양이">
-<img src="dist/assets/cats107/tuxedo.png" width="23%" alt="갈피 · 책을 읽는 턱시도 고양이">
-<img src="dist/assets/cats107/calico.png" width="23%" alt="다홍 · 스케치북과 연필을 든 삼색 고양이">
-</p>
+<img src="docs/assets/readme/cast.png" width="100%" alt="과잠을 입은 자하, 후드를 입은 동동, 출사복을 입은 설기와 새내기 안내를 맡은 솔이">
 
-<p align="center"><strong>보리</strong> · 통학 &nbsp; / &nbsp; <strong>갈피</strong> · 독서 &nbsp; / &nbsp; <strong>다홍</strong> · 미술</p>
+자하·동동·설기는 여섯 가지 의상으로 갈아입을 수 있습니다. 비니와 스카프는 다섯 가지 색으로 제공하며, 솔이는 전용 과잠을 입습니다.
 
-<p align="center">
-<img src="dist/assets/cats107/tabby.png" width="23%" alt="딩가 · 악기 케이스를 멘 고등어 고양이">
-<img src="dist/assets/cats107/black.png" width="23%" alt="탄이 · 머리띠를 두르고 물병을 든 고양이">
-<img src="dist/assets/cats107/cream.png" width="23%" alt="오후 · 두 앞발로 찻잔을 쥔 크림 고양이">
-</p>
+<details>
+<summary><strong>의상 18가지 조합과 캠퍼스 고양이 6마리 보기</strong></summary>
 
-<p align="center"><strong>딩가</strong> · 음악 &nbsp; / &nbsp; <strong>탄이</strong> · 운동 &nbsp; / &nbsp; <strong>오후</strong> · 휴식</p>
+<img src="docs/assets/readme/wardrobe.png" width="100%" alt="자하, 동동, 설기의 마린 스카프, 후드, 과잠, 겨울 코트, 졸업복, 출사복">
 
-<br>
+**캠퍼스 고양이**
+
+<img src="docs/assets/readme/cats.png" width="100%" alt="보리, 갈피, 다홍, 딩가, 탄이, 오후">
+
+</details>
 
 ## 기술 구성
 
@@ -190,7 +157,7 @@ UI를 제외한 화면을 촬영하고 프레임과 문구를 더합니다. 이�
 미니맵의 시설 선택은 막되, 전체 지도에서는 점 표시를 없애도 시설 영역 선택과 길안내를 유지하도록 구분했습니다. 같은 데이터라도 화면별 표시와 입력 동작이 달라야 한다는 조건을 명시했습니다.
 
 **캐릭터 상태에 따른 조작 안내**<br>
-세 캐릭터에 공통 조작을 적용하고 지상·비행·시설 이용에 맞게 안내를 나눴습니다. 길어진 안내 문구를 줄이면서 실제 입력과 화면 안내가 일치하도록 수정했습니다.
+캐릭터에 공통 조작을 적용하고 지상·비행·시설 이용에 맞게 안내를 나눴습니다. 길어진 안내 문구를 줄이면서 실제 입력과 화면 안내가 일치하도록 수정했습니다.
 
 **셔틀 탑승 흐름과 검수 기준**<br>
 정류장에서 대기를 선택하면 자동 탑승하고, 탑승 중에는 다음 정류장 하차를 예약하도록 흐름을 정했습니다. 대기 상태처럼 내용이 가장 긴 경우에도 데스크톱 안내창에 스크롤이 없어야 한다는 확인 기준을 제시했습니다.

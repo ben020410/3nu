@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "vercel": "^69.6.0",
+    "wrangler": "^4.176.0"
+  }
+}

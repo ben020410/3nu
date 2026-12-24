@@ -5,7 +5,9 @@
 
 ### 서울대학교 3D 캠퍼스 익스플로러
 
-서울대학교 관악캠퍼스를 참고한 브라우저 기반 3D 탐방 프로젝트입니다.
+SNU 3D Campus Explorer
+
+서울대학교 관악캠퍼스를 직접 찾기 어려운 사람도 정문광장에서 출발해 건물과 길을 둘러볼 수 있도록 만든 웹 기반 3D 캠퍼스 익스플로러입니다.
 
 지상·비행 이동, 건물 검색과 길안내, 순환셔틀, 상호작용, 사진 촬영과 멀티플레이어를 제공합니다.
 
@@ -111,7 +113,7 @@ UI를 제외한 화면을 촬영하고 프레임과 문구를 더합니다. 이�
 ## 기술 구성
 
 **클라이언트** · JavaScript, Babylon.js, HTML/CSS<br>
-**서버와 통신** · Node.js, WebSocket (`ws`)<br>
+**서버와 통신** · Cloudflare Workers, Durable Objects, WebSocket, 로컬 Node.js<br>
 **공간 데이터** · OpenStreetMap 기반 건물·도로, 지형 참고 데이터, 공식 캠퍼스 자료 대조<br>
 **검증** · Node.js 테스트, Playwright, 프레임·드로콜 계측
 
@@ -123,7 +125,7 @@ UI를 제외한 화면을 촬영하고 프레임과 문구를 더합니다. 이�
 
 ![3NU 시스템 구조: 사용자 브라우저, 3NU 서버, SQLite 데이터 저장](docs/images/architecture/architecture.svg)
 
-브라우저에서 Babylon.js로 캠퍼스를 렌더링합니다. Vercel은 정적 파일과 API 중계를 제공하며, DigitalOcean의 Node.js 서버가 실시간 연결과 데이터 요청을 처리합니다. SQLite는 방명록·피드백·방문 통계를 보관합니다. API 쿠키는 공개 사이트 주소에서 관리하고, 멀티플레이는 WebSocket으로 서버에 직접 연결합니다.
+브라우저에서 Babylon.js로 캠퍼스를 렌더링합니다. Vercel은 정적 파일과 API 중계를 제공하며, Cloudflare Workers와 Durable Objects가 실시간 연결과 데이터 요청을 처리합니다. SQLite는 방명록·피드백·방문 통계를 보관합니다. API 쿠키는 공개 사이트 주소에서 관리하고, 멀티플레이는 WebSocket으로 서버에 직접 연결합니다.
 
 <br>
 
@@ -229,6 +231,7 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory dist
 |---|---|
 | `dist/` | 실시간 3D 앱, UI, 현재 사용하는 모델 데이터와 자산 |
 | `server/` | 로컬 멀티플레이어 서버 |
+| `cloudflare/` | 공개 서비스의 실시간 서버와 상태 모니터 |
 | `source-data/` | 재생성에 필요한 입력 |
 | `scripts/` | 유지보수·생성·검증 도구 |
 | `docs/` | 실행, 출처, 보관 및 복구 문서 |

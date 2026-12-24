@@ -18,6 +18,9 @@ def package(output):
   matches=[str(p.relative_to(ROOT)) for p in sorted(ROOT.glob(pattern)) if p.is_file()]
   if not matches: raise ValueError('No release test files match '+pattern)
   files.update(matches)
+ files.add('source-data/grade150.json')  # Terrain reference for build150.test.cjs
+ files.add('scripts/build-campus-catalog146.cjs')  # Required by campus-statistics146.test.cjs
+ files.add('scripts/realign-engineering-walks132.cjs')  # Required by engineering-footways132.test.cjs
  files.update('scripts/'+n+'.cjs' for n in ['setup-community107','backup-community107','scheduled-backup112','retention112'])
  files.update('docs/'+n for n in ['RESILIENCE113.md','OPERATIONS112_RUNBOOK.md','SECURITY_RETENTION112.md','RIGHTS_REVIEW.md','SMASH-LICENSE.txt','VERCEL_PREPUBLIC116.md'])
  for folder in ['dist','server']:
